@@ -1,0 +1,2 @@
+Copyright 2026 Josh Puckett (https://joshpuckett.me). Portions Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+This Font Software is licensed under the SIL Open Font License, Version 1.1. The full text is in ../../OFL.txt and at https://openfontlicense.org

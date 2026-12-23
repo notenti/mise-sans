@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mise Sans</title>
+<style>
+@font-face{font-family:Mise;src:url(../fonts/allo/MiseSans-Regular.woff2) format("woff2")}
+@font-face{font-family:"Mise Geist";src:url(../fonts/geist/MiseSansGeist-Regular.woff2) format("woff2")}
+body{font:16px/1.5 Mise,sans-serif;max-width:44rem;margin:0 auto;padding:2rem 1.25rem}
+textarea{font:28px/1.45 Mise,sans-serif;font-feature-settings:"ss01","ss02","zz99" var(--z,0);width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #ccc;padding:.5rem 0;resize:vertical}
+.geist textarea{font-family:"Mise Geist",sans-serif}
+</style>
+<h1>Mise Sans</h1>
+<label>Letters <select id="base"><option value="">Allo</option><option value="geist">Geist</option></select></label>
+<textarea id="try" rows="6" aria-label="Type a recipe step">Preheat the oven to 350°F. Whisk 1/2 cup sugar with 2 tbsp butter, bake for 1 hour, then rest 20 minutes. Chill overnight.</textarea>
+<script>
+const box = document.getElementById('try'); let flip = 0;
+document.getElementById('base').onchange = e => document.body.className = e.target.value;
+// Chrome reuses the old drawing of a line while you type, so an unused feature is switched on every key
+box.oninput = () => box.style.setProperty('--z', flip ^= 1);
+</script>
+</html>

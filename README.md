@@ -1,0 +1,72 @@
+# Mise Sans
+
+A font that reads recipes. A small neural network inside its OpenType tables finds the amounts, times, temperatures, heat levels and sizes in a line, sets them in bold and puts a small glyph in front. There is no JavaScript, and the text underneath stays plain.
+
+It comes on two sets of letters, with the same network and the same glyphs:
+
+| | Files | Web font |
+| --- | --- | --- |
+| Mise Sans, based on [Allo](https://joshpuckett.me) | `fonts/allo` | 197 KB |
+| Mise Sans Geist, based on [Geist](https://github.com/vercel/geist-font) | `fonts/geist` | 182 KB |
+
+## Use it
+
+```css
+@font-face { font-family: 'Mise Sans'; src: url(MiseSans-Regular.woff2) format('woff2'); }
+.step { font-family: 'Mise Sans'; font-feature-settings: 'ss01', 'ss02'; }
+```
+
+- `calt`, on by default: the network, which decides what is bold. It also sets 1/2, 2-3 and 9x13 properly.
+- `ss01`: glyphs for times and heat.
+- `ss02`, with `ss01`: glyphs for measures and long waits.
+- `ss03`, with `ss01`: half and what is left.
+
+Browsers hand the font one printed line at a time, so words that wrap apart are read apart. Put a no-break space between a number and its unit, and a no-break hyphen (U+2011) in ranges. Keep a step as one plain run of text, with no tags inside, and leave letter-spacing at 0.
+
+Open `demo/index.html` from a local server to try it.
+
+## Build
+
+```sh
+pip install -r requirements.txt
+python3 build.py allo      # or geist; writes to fonts/, about 20 seconds
+```
+
+`reader.npz` is the trained network and `reader.py` turns it into font tables. `build.py` draws the glyphs and sets the numbers. The network alone decides what is bold. Inside a phrase it found, the digits and the unit choose the glyph.
+
+## Test
+
+```sh
+python3 tests/lines_test.py fonts/allo/MiseSans-Regular.ttf
+python3 tests/table_test.py fonts/allo/MiseSans-Regular.ttf
+python3 tests/typing_test.py fonts/allo/MiseSans-Regular.ttf
+```
+
+Version 0.15 scores the same on both sets of letters:
+
+| Test | Right |
+| --- | ---: |
+| Lines where something should highlight | 722 of 853 |
+| Lines where nothing should | 525 of 568 |
+| Spellings in the terms table (111 terms) | 638 of 667 |
+
+Typed key by key, a glyph changes its mind 0.67 times a line. Pages have been looked at in Chromium only.
+
+`tests/terms.py` is the specification: every term, its spellings and its glyph. Never train on `tests/lines.json` or on the sentences in `terms.py`. If the wrong thing is bold, add training examples. Do not add word lists or matching rules to the font.
+
+## Train
+
+```sh
+pip install -r training/requirements.txt
+cd training
+python3 train.py 2300 new.pkl network.pkl 5e-4 1 .3 10 8 9 352   # the last four are memory sizes, the same or larger
+python3 export.py new.pkl raw.npz
+python3 trim.py raw.npz trimmed.npz 1 125000                   # a smaller table for the same network
+python3 alias.py trimmed.npz ../reader.npz                     # half-typed units read as the word they are becoming
+```
+
+`training/labels` holds practice steps written and labelled by two language models. Only steps where both agree are used. `frames.py`, `stories.py` and `tablelines.py` write more practice lines for hard cases. The steps of the owner's own recipes were used for checking only, and are not in this repo.
+
+## License
+
+[SIL Open Font License 1.1](OFL.txt), like the fonts it is based on.
