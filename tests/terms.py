@@ -1,5 +1,5 @@
 """Every cooking term the font should know: (term, ways it is written, carrier, glyph family the font should draw today, how it is shown, decision, note)
-decision: have = has a glyph; new = new glyph proposed; bold = bold, no glyph; plain = stays plain; ask = Penuche's call"""
+decision: have = has a glyph; new = new glyph proposed; bold = bold, no glyph; plain = stays plain; ask = the owner's call"""
 A='Add {} %s.|Stir in {} %s, then taste.|You will need {} %s for the filling.'
 def am(f):return '|'.join(c%f for c in A.split('|'))
 T='Cook for {}, then check it.|Let it sit {} before you slice it.|Cover and leave it for {}.'
