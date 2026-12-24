@@ -16,7 +16,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.5 Mise,system
 h1,h2,p,ul,pre{margin:0;padding:0}h1,h2,b{font-weight:600}
 .font{font-feature-settings:"calt" var(--on,1),"ss01" var(--on,1),"ss02" var(--on,1),"zz99" var(--z,0)}
 #top{background:var(--bg);color:var(--fg);min-height:100svh;display:flex;flex-direction:column;padding:20px var(--pad);transition:background-color .45s,color .3s}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}header a{margin-left:auto;color:inherit;text-underline-offset:4px;padding:10px 0}.get{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;background:var(--ink);color:var(--cream);text-decoration:none;font-weight:600;margin:6px 0 14px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}header nav{margin-left:auto;display:flex;gap:20px}header a{color:inherit;text-underline-offset:4px;padding:10px 0}.get{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;background:var(--ink);color:var(--cream);text-decoration:none;font-weight:600;margin:6px 0 14px}
 h1{font-size:24px;line-height:1.2;letter-spacing:-.02em}
 #box{flex:1;display:flex;align-items:center;cursor:text;padding:28px 0}
 textarea{display:block;width:100%;border:0;padding:0;margin:0;background:none;color:inherit;caret-color:currentColor;font-family:inherit;line-height:1.28;font-size:var(--s,60px);resize:none;overflow:hidden;field-sizing:content;min-height:1.3em;outline:0;border-radius:0}
@@ -44,7 +44,7 @@ pre{background:var(--ink);color:var(--cream);border-radius:14px;padding:20px;ove
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <section id="top">
-<header><h1>Mise Sans</h1><p>A font for recipes. Type or paste one.</p><a href="#get">Get the font</a></header>
+<header><h1>Mise Sans</h1><p>A font for recipes. Type or paste one.</p><nav><a href="https://github.com/notenti/mise-sans">GitHub</a><a href="#get">Get the font</a></nav></header>
 <label id="box"><textarea id="try" class="font" aria-label="Type or paste a recipe" placeholder="Type or paste a recipe" spellcheck="false" autocapitalize="sentences"></textarea></label>
 <div class="bar">
 <div class="set" id="picks"></div>
