@@ -60,7 +60,7 @@ a=Typed('clock',20.72,.072).typ('for 10 minutes').mark('m10').to(22.2).hop(7).ho
 a.to(22.92).hop(5,.09,True).hop(4,.17,True).typ('20').mark('m20').to(23.67).hop(5,.09,True).hop(4,.17,True).typ('45').mark('m45').to(24.7).hop(14,.16).wordback().wordback().wait(.04).typ('4 hours').mark('hours')
 Typed('sun',27.65,.072).typ('Let it rest for 3 days.').mark('days')
 Typed('moon',38.45,.1).typ('Ovre',.9).wait(.2).back(2,.12).wait(.05).typ('ernight').mark('night').typ('.')
-for n,s in(('mise','Mise Sans'),('mise1','Mıse Sans'),('tag','A font that reads recipes.'),('o1','Simmer 2 cups of stock'),('o2','over low heat for 20 minutes.')):x=Typed(n,0);x.L=s;x.car=len(s);x.put()
+for n,s in(('mise','Mise Sans'),('mise1','Mıse Sans'),('tag','A font that reads recipes.')):x=Typed(n,0);x.L=s;x.car=len(s);x.put()
 # the page: read line by line, the way a browser hands lines to a font. | marks where the ball lands, one eighth note each
 PAGE=['Whisk |3 cups |flour, |2 tbsp |sugar','and |1 tsp |salt. |Melt in |1 stick |of butter','over |low heat. |Stir, pour and','bake at |350°F |for |45 minutes.','Rest for |1 hour, |then chill |overnight.']
 t=S['page']+.75;pg=[];keys.append([S['page']+.5,'w'])   # the ball lands on the font's name first
@@ -68,6 +68,16 @@ for l in PAGE:
     s=l.replace('|','');r=run(s);i=0;h=[]
     for w in l.split('|'):h.append([round(t,3),i]);keys.append([round(t,3),'w']);i+=len(w);t+=.25
     pg.append({**r,'hops':h,'s':s});print(s,r['w'],[g[0] for g in r['g'] if g[3]])
+# the recipe in the opening, wrapped the way a word processor wraps it
+DOC=[(64,'Tomato soup'),(46,'Melt 2 tbsp butter in a pot over medium heat.'),(46,'Add 1 onion and cook for 10 minutes, until soft.'),(46,'Add 3 cups of stock. Simmer over low heat for 20 minutes, then stir in 1 tsp salt.'),(46,'Serve hot, or chill overnight.')];DW=1100
+doc=[]
+for size,p in DOC:
+    L=[];cur=''
+    for w in p.split(' '):
+        n=(cur+' '+w).strip()
+        if cur and run(n)['w']*size>DW:L.append(cur);cur=w
+        else:cur=n
+    L.append(cur);doc.append({'s':p,'size':size,'lines':[{**run(l),'s':l} for l in L]});print(L,[[g[0] for g in run(l)['g'] if g[3]] for l in L])
 M['ballend']=round(t-.25,3)
 for ch in 'iı':
     n=NAMES[int(shape(ch)[0][0][0][3:])];b=BoundsPen(GS);GS[ORDER[NAMES.index(n)]].draw(b);box['i' if ch=='i' else 'j']=[v/U for v in b.bounds]
@@ -79,6 +89,6 @@ for n,l in LN.items():
         if q!=p:print(n,tt,repr(s),q,l.runs[s]['w'])
         p=q
 json.dump({'M':M,'keys':sorted(keys)},open('meta.json','w'))
-open('score.js','w').write('const LN='+json.dumps({n:{'ev':l.ev,'runs':l.runs} for n,l in LN.items()})+',PAGE='+json.dumps(pg)+',PATHS='+json.dumps(paths)+',BOX='+json.dumps(box)+',M='+json.dumps(M)+',U='+str(U))
+open('score.js','w').write('const LN='+json.dumps({n:{'ev':l.ev,'runs':l.runs} for n,l in LN.items()})+',PAGE='+json.dumps(pg)+',DOC='+json.dumps(doc)+',DW='+str(DW)+',PATHS='+json.dumps(paths)+',BOX='+json.dumps(box)+',M='+json.dumps(M)+',U='+str(U))
 
 for n,l in LN.items():print(n,l.ev[min(1,len(l.ev)-1)][0],l.ev[-1][0],repr(l.ev[-1][1]))

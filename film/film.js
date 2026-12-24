@@ -1,19 +1,46 @@
 // One circle: the salt, the cup, the pan, the burner, the bowl, the bulb, the clock, the sun, the ball, the moon and the dot on the i are all the same circle.
 const K='#17130E',C='#FFF8EA',RED='#F4552F',HOT='#FF4B2B',YEL='#FFC72C',NAVY='#10163F',CUP=[1385,540,340];
-const L={};for(const n in LN)if(!/mise|tag|^o\d/.test(n))L[n]=new Line(n);
+const TIMES='"Liberation Serif"',L={};for(const n in LN)if(!/mise|tag/.test(n))L[n]=new Line(n);
 const iris=(x,y,r,f)=>inside(()=>ctx.arc(x,y,Math.max(0,r),0,7),f),far=(x,y)=>Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+4;
 
-// 0. the same words in one font after another, picked from a menu. Only the last one reads them.
-const OP=5.5,OX=120,OS=112,OY=[796,962],FM=[['Arial','"Liberation Sans"',OS*.98],['Charter','"Bitstream Charter"',OS*1.0],['Courier New','"Liberation Mono"',94],['Mise Sans','mise',OS],['Times New Roman',null,0]],OT=['Simmer 2 cups of stock','over low heat for 20 minutes.'],MB=[OX-8,84,720,112],row=i=>MB[1]+MB[3]+14+i*84;
-function opener(t){bg(C);const at=[1.5,2,2.5,3],pick=at.filter(a=>t>=a).length-1,f=Math.max(0,pick),menu=t>=1.05&&t<3.6,G=pick>=3,k=io(3,3.55,t),X0=MB[0]+50,Y0=row(3)+42;
- const PT=[[0,1500,1060],[.35,OX,OY[0]-30],[.84,OX+1530,OY[1]-24],[1.02,MB[0]+560,MB[1]+66],[1.2,MB[0]+560,MB[1]+66],[1.46,MB[0]+500,row(0)+50],[1.62,MB[0]+500,row(0)+50],[1.97,MB[0]+490,row(1)+50],[2.15,MB[0]+490,row(1)+50],[2.47,MB[0]+480,row(2)+50],[2.65,MB[0]+480,row(2)+50],[2.96,MB[0]+470,row(3)+52],[3.75,MB[0]+470,row(3)+52],[4.6,1500,560]];let i=PT.length-1;while(i&&PT[i][0]>t)i--;const a=PT[i],b=PT[i+1]||a,q=b===a?0:sm(a[0],b[0],t),px=mix(a[1],b[1],q),py=mix(a[2],b[2],q);
- const plain=i=>{const[,face,s]=FM[Math.min(2,i)];ctx.textBaseline='alphabetic';ctx.font=`400 ${s}px ${face}`;OT.forEach((l,j)=>{const w=ctx.measureText(l).width,low=t>.84||py>OY[0]+34,p=t<.36?0:t>.84||(j===0&&low)?1:j===1&&!low?0:cl((px-OX)/w);if(p>0){ctx.fillStyle='#B9D5FF';ctx.fillRect(OX-6,OY[j]-OS*.92,(w+12)*p,OS*1.24)}ctx.fillStyle=K;ctx.fillText(l,OX,OY[j])})};
- plain(f);if(G)iris(X0,Y0,far(X0,Y0)*k,()=>{bg(YEL);['o1','o2'].forEach((n,j)=>{const F=LN[n].runs[OT[j]];if(t<3.6){ctx.fillStyle='#FFE9A8';ctx.fillRect(OX-6,OY[j]-OS*.92,F.w*OS+12,OS*1.24)}let q=0;for(const[g,c,x,p,w]of F.g){const m={x:OX+x*OS,y:OY[j],r:0,z:1,a:1};if(p){const a=3.08+j*.1+x*.022;m.z=back(a,a+.4,t,2.8);q=lin(a,a+.55,t);if(q>0&&q<1){ctx.strokeStyle=HOT;ctx.globalAlpha=1-q;ctx.lineWidth=16*(1-q);ctx.beginPath();ctx.arc(m.x+(BOX[g][0]+BOX[g][2])/2*OS,m.y-OS*.36,OS*(.4+1.2*out(0,1,q)),0,7);ctx.stroke();ctx.globalAlpha=1}}if(m.z>0)put(g,m,OS,w,K)}})});
- const cur=menu?0:G?3:0;button(...MB,FM[cur][0],FM[cur][1],G&&!menu?'#0E5A44':null,menu?1:0);
- if(menu){const u=out(1.05,1.2,t),h=(5*84+20)*u;ctx.fillStyle='#fff';ctx.strokeStyle=K;ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(MB[0],row(0)-10,MB[2],h,26);ctx.fill();ctx.stroke();ctx.save();ctx.clip();FM.forEach(([n,face],i)=>{const y=row(i);if(pick===i-0&&pick>0||pick===0&&i===0&&t>=1.5){ctx.fillStyle=i===3?K:'#E9E2D3';ctx.beginPath();ctx.roundRect(MB[0]+12,y+2,MB[2]-24,80,18);ctx.fill()}ctx.fillStyle=pick===3&&i===3?C:K;ctx.textBaseline='alphabetic';label(n,face||TIMES,MB[0]+100,y+60,54);if(i===(pick>=0?pick:0))disc(MB[0]+50,y+42,14,i===3?YEL:HOT)});ctx.restore()}
- // the pointer
- const z=1-.14*[1.04,3.58].reduce((v,c)=>v+Math.max(0,1-Math.abs(t-c)/.08),0);
- ctx.save();ctx.translate(px,py);ctx.scale(3.3*z,3.3*z);ctx.beginPath();[[0,0],[0,17],[3.9,13.4],[6.5,19.4],[9.2,18.2],[6.6,12.4],[12,12.1]].forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.stroke();ctx.fillStyle='#000';ctx.fill();ctx.restore()}
+// 0. a recipe in a word processor. Its font is changed from the toolbar, and only the last one reads it.
+const OP=5.5,UI='Inter',FM=[['Arial','"Liberation Sans"',.97],['Charter','"Bitstream Charter"',1],['Courier New','"Liberation Mono"',.9],['Inter','Inter',.95],['JetBrains Mono','"JetBrains Mono"',.88],['Mise Sans','mise',1],['Times New Roman',TIMES,1]],FA=[[1.5,1],[2,2],[2.25,3],[2.5,4],[3,5]];
+const PG={x:486,y:262,w:1350,tx:612,ty:366},FB={x:206,y:112,w:292,h:52},MN={x:FB.x,y:FB.y+FB.h+6,w:380,row:58},rowY=i=>MN.y+10+i*MN.row;
+const LAY=FM.map(([,face,k],f)=>{const L=[];let y=PG.ty;DOC.forEach((p,i)=>{if(i)y+=i===1?30:22;const put=(l,w,s)=>{L.push({l,w,s,y,h:s*1.5,p:i});y+=s*1.5};if(face==='mise')p.lines.forEach(l=>put(l,l.w*p.size,p.size));else{const s=p.size*k;ctx.font=`400 ${s}px ${face}`;let c='';for(const w of p.s.split(' ')){const n=(c?c+' ':'')+w;if(c&&ctx.measureText(n).width>DW){put(c,ctx.measureText(c).width,s);c=w}else c=n}put(c,ctx.measureText(c).width,s)}});return L});
+const txt=(s,x,y,size,col,w=400,al='left')=>{ctx.font=`${w} ${size}px ${UI}`;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'},rr=(x,y,w,h,r,f,st,lw=1.5)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(f){ctx.fillStyle=f;ctx.fill()}if(st){ctx.strokeStyle=st;ctx.lineWidth=lw;ctx.stroke()}},ln=(pts,col,lw=3)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();pts.forEach(p=>ctx.lineTo(...p));ctx.stroke()},chev=(x,y,c='#5F6368')=>ln([[x-7,y-3.5],[x,y+3.5],[x+7,y-3.5]],c,2.8);
+const shade=(b,y,a,f)=>{ctx.save();ctx.shadowColor=`rgba(20,25,40,${a})`;ctx.shadowBlur=b;ctx.shadowOffsetY=y;f();ctx.restore()};
+function chrome(name,menu){const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#F3B58F');g.addColorStop(.5,'#E58C86');g.addColorStop(1,'#8C6BA8');ctx.fillStyle=g;ctx.fillRect(-400,-400,W+800,H+800);
+ shade(60,24,.35,()=>rr(50,34,1820,1200,18,'#E8EAED'));ctx.save();ctx.beginPath();ctx.roundRect(50,34,1820,1200,18);ctx.clip();
+ ctx.fillStyle='#F6F7F9';ctx.fillRect(50,34,1820,150);[['#FF5F57',84],['#FEBC2E',114],['#28C840',144]].forEach(([c,x])=>disc(x,68,9.5,c));txt('Tomato soup',960,68,24,'#3C4043',600,'center');
+ // toolbar
+ const Y=138,I='#444746',sep=x=>{ctx.fillStyle='#CDD0D5';ctx.fillRect(x,Y-17,2,34)};
+ [[100,1],[152,-1]].forEach(([x,d])=>{ctx.strokeStyle=I;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-10*d,Y-4);ctx.lineTo(x+4*d,Y-4);ctx.arc(x+4*d,Y+3,7,-Math.PI/2,Math.PI/2,d<0);ctx.lineTo(x-4*d,Y+10);ctx.stroke();ln([[x-5*d,Y-10],[x-11*d,Y-4],[x-5*d,Y+2]],I)});sep(186);
+ rr(FB.x,FB.y,FB.w,FB.h,9,menu?'#E1E9FB':'#fff',menu?'#3B78E7':'#C4C7CC',menu?3:1.5);ctx.fillStyle='#1F1F1F';label(name[0],name[1],FB.x+18,Y+9,name[1]==='mise'?27:26);chev(FB.x+FB.w-26,Y);ctx.save();ctx.translate(-366,0);sep(888);
+ ln([[908,Y],[922,Y]],I);rr(938,Y-19,58,38,7,'#fff','#C4C7CC');txt('14',967,Y+1,23,I,500,'center');ln([[1012,Y],[1026,Y]],I);ln([[1019,Y-7],[1019,Y+7]],I);sep(1050);
+ txt('B',1084,Y,28,I,700,'center');ctx.save();ctx.translate(1132,Y);ctx.transform(1,0,-.2,1,0,0);txt('I',0,0,28,I,500,'center');ctx.restore();txt('U',1180,Y-2,27,I,500,'center');ln([[1171,Y+15],[1189,Y+15]],I,2.5);txt('A',1230,Y-4,26,I,500,'center');ctx.fillStyle='#1F1F1F';ctx.fillRect(1217,Y+12,26,6);sep(1268);
+ [[1290,0],[1348,1],[1406,2]].forEach(([x,m])=>{if(!m)rr(x-8,Y-22,46,44,7,'#D9E3FA');for(let i=0;i<4;i++){const w=i%2?20:30;ln([[x+(m===1?(30-w)/2:m===2?30-w:0),Y-12+i*8],[x+(m===1?(30+w)/2:m===2?30:w),Y-12+i*8]],I,3)}});sep(1458);
+ for(let i=0;i<3;i++){disc(1484,Y-10+i*10,3,I);ln([[1496,Y-10+i*10],[1516,Y-10+i*10]],I,3);txt(i+1,1546,Y-10+i*10,11,I,600,'center');ln([[1556,Y-10+i*10],[1576,Y-10+i*10]],I,3)}ctx.restore();sep(1236);txt('Normal text',1258,Y,24,I,500);chev(1436,Y);sep(1464);txt('150%',1486,Y,24,I,500);chev(1568,Y);
+ rr(1700,Y-24,136,48,24,'#C6DAFC');txt('Share',1768,Y+1,24,'#0B3A8C',600,'center');
+ // ruler
+ ctx.fillStyle='#fff';ctx.fillRect(50,184,1820,34);ctx.fillStyle='#E3E6EA';ctx.fillRect(50,184,PG.tx-50,34);ctx.fillRect(PG.tx+DW,184,1870-PG.tx-DW,34);ctx.fillStyle='#CDD0D5';ctx.fillRect(50,183,1820,1.5);ctx.fillRect(50,218,1820,1.5);
+ for(let i=-4;i<44;i++){const x=PG.tx+i*27.5;if(x<PG.x||x>PG.x+PG.w)continue;if(i%4===0){if(i)txt(Math.abs(i/4),x,202,16,'#5F6368',500,'center')}else{ctx.fillStyle='#9AA0A6';ctx.fillRect(x-1,i%2?199:196,2,i%2?6:12)}}
+ ctx.fillStyle='#3B78E7';[PG.tx,PG.tx+DW].forEach(x=>{ctx.beginPath();ctx.moveTo(x-9,186);ctx.lineTo(x+9,186);ctx.lineTo(x,198);ctx.fill()});
+ // the other recipes
+ ctx.beginPath();ctx.rect(50,219.5,1820,1100);ctx.clip();ctx.fillStyle='#F6F7F9';ctx.fillRect(50,219,400,1100);ctx.fillStyle='#D5D8DD';ctx.fillRect(449,219,1.5,1100);txt('Recipes',84,266,22,'#80868B',600);
+ ['Banana bread','Beef stew','Cinnamon rolls','Pancakes','Roast chicken','Tomato soup','Weeknight curry'].forEach((n,i)=>{const y=320+i*62;if(i===5)rr(68,y-26,366,52,10,'#D9E3FA');ln([[90,y-11],[90,y+11],[106,y+11],[106,y-5],[100,y-11],[90,y-11]],i===5?'#3B78E7':'#9AA0A6',2.2);txt(n,124,y+1,25,i===5?'#0B3A8C':'#3C4043',i===5?600:400)});
+ shade(16,3,.22,()=>{ctx.fillStyle='#fff';ctx.fillRect(PG.x,PG.y-14,PG.w,1300)});ctx.restore()}
+const CLK=(()=>{const l=LAY[5].find(l=>l.l.g?.some(g=>g[0]==='clock20')),g=l.l.g.find(g=>g[0]==='clock20'),b=BOX[g[0]];return[PG.tx+(g[2]+(b[0]+b[2])/2)*l.s,l.y+l.h*.72-(b[1]+b[3])/2*l.s,(b[3]-b[1])/2*l.s]})();
+// the camera leans in on the menu, then on the words; at the end it is looking at the little clock
+const cam=t=>{const a=io(.85,1.5,t),b=io(3.55,4.35,t);return[mix(mix(1,1.15,a),1.25,b),mix(mix(960,985,a),962,b),mix(mix(540,498,a),530,b)]},seen=(x,y,t)=>{const[z,cx,cy]=cam(t);return[(x-cx)*z+960,(y-cy)*z+540,z]};
+function opener(t){const[z,cx,cy]=cam(t);let f=0;for(const[a,i]of FA)if(t>=a)f=i;const menu=t>=1.05&&t<3.5,all=t>=.42&&t<4.1,mise=f===5;
+ ctx.save();ctx.translate(960,540);ctx.scale(z,z);ctx.translate(-cx,-cy);ctx.save();chrome(FM[menu||t<1.05?0:5],menu);
+ LAY[f].forEach(q=>{if(all){ctx.fillStyle='#B7D4FD';ctx.fillRect(PG.tx-3,q.y,q.w+8,q.h+.6)}const y=q.y+q.h*.72;if(!mise){ctx.font=`400 ${q.s}px ${FM[f][1]}`;ctx.textBaseline='alphabetic';ctx.fillStyle='#1B1B1B';ctx.fillText(q.l,PG.tx,y)}else for(const[g,c,x,p,w]of q.l.g){const a=2.98+q.p*.045+x*.01,m={x:PG.tx+x*q.s,y,r:0,z:p?back(a,a+.34,t,2.6):1,a:1};if(m.z>0)put(g,m,q.s,w,'#1B1B1B')}});
+ const e=LAY[f][LAY[f].length-1];if(!all&&t<.42||t>=4.1){const q=t<1?e:LAY[5].find(l=>l.l.g.some(g=>g[0]==='clock20')),x=t<1?q.w:q.w;if(t<.42||(t-4.1)%1.06<.53){ctx.fillStyle='#1B1B1B';ctx.fillRect(PG.tx+x+2,q.y+q.h*.12,3,q.h*.76)}}ctx.restore();ctx.restore();
+ ctx.save();ctx.translate(960,540);ctx.scale(z,z);ctx.translate(-cx,-cy);
+ if(menu){const h=FM.length*MN.row+20;ctx.save();ctx.globalAlpha=lin(1.05,1.11,t);shade(34,12,.3,()=>rr(MN.x,MN.y,MN.w,h,12,'#fff'));rr(MN.x,MN.y,MN.w,h,12,null,'#D5D8DD');FM.forEach(([n,face],i)=>{const y=rowY(i);if(i===(t<1.5?(t>1.38?0:-1):f)){ctx.fillStyle='#E4ECFC';ctx.fillRect(MN.x+1,y,MN.w-2,MN.row)}ctx.fillStyle='#1F1F1F';label(n,face,MN.x+62,y+39,30);if(i===0)ln([[MN.x+22,y+30],[MN.x+30,y+38],[MN.x+44,y+20]],'#3B78E7',4)});ctx.restore()}
+ const at=i=>rowY(i)+34,PT=[[0,1500,900],[.5,1500,900],[1.0,FB.x+246,FB.y+30],[1.2,FB.x+246,FB.y+30],[1.42,FB.x+232,at(0)],[1.56,FB.x+230,at(1)],[1.86,FB.x+229,at(1)+4],[2.03,FB.x+226,at(2)],[2.17,FB.x+226,at(2)+3],[2.27,FB.x+224,at(3)],[2.42,FB.x+224,at(3)+3],[2.53,FB.x+222,at(4)],[2.82,FB.x+221,at(4)+4],[3.0,FB.x+218,at(5)-4],[3.62,FB.x+218,at(5)-2],[4.05,PG.tx+LAY[5].find(l=>l.l.g.some(g=>g[0]==='clock20')).w+16,CLK[1]+4],[4.3,PG.tx+1090,CLK[1]+10],[4.9,PG.tx+1120,CLK[1]+120]];
+ let i=PT.length-1;while(i&&PT[i][0]>t)i--;const a=PT[i],b=PT[i+1]||a,q=b===a?0:sm(a[0],b[0],t),px=mix(a[1],b[1],q),py=mix(a[2],b[2],q);
+ ctx.translate(px,py);ctx.scale(1.75,1.75);shade(5,2,.35,()=>{ctx.beginPath();[[0,0],[0,17],[3.9,13.4],[6.5,19.4],[9.2,18.2],[6.6,12.4],[12,12.1]].forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.stroke()});ctx.fillStyle='#000';ctx.fill();ctx.restore()}
 
 // 1. salt: 900 grains fall and settle into a disc
 const GR=[...Array(900)].map((_,i)=>{const r=Math.sqrt((i+.5)/900)*290,a=i*2.39996;return{x:Math.cos(a)*r,y:Math.sin(a)*r,t:i<14?.55+i*.05:M.pinch+.02+.95*(i/900)**.8+rnd(i)*.1,r:rnd(i+5)*6,s:7+4*rnd(i+9),sx:(rnd(i+31)-.5)*150}});
@@ -85,7 +112,7 @@ function sun(t){const G=740;let d=0;while(d<2&&t>=DAY[d+1][0])d++;const k=lin(DA
 const PX=120,PS=89,PY=i=>282+i*166,PCOL=n=>/cup/.test(n)?RED:/tsp|tbsp/.test(n)?'#2747FF':/stick/.test(n)?'#F29A00':/flame|thermo/.test(n)?HOT:/clock|hours/.test(n)?'#0E5A44':'#3B3FA8';
 const HOP=[{t:32,r:-1,i:0,e:0,x:430,y:44-24}];PAGE.forEach((l,r)=>l.hops.forEach(([t,i],j)=>{const p=l.g.find(g=>g[3]&&g[1]===i),e=l.hops[j+1]?.[1]??1e9,b=p&&BOX[p[0]];HOP.push({t,r,i,e,pic:p?.[0],x:PX+(p?p[2]+(b[0]+b[2])/2:l.c[i]+.5)*PS,y:PY(r)-PS*.92-24})}));
 const ball=t=>{const s0=[960,350];let i=HOP.length-1;while(i>=0&&HOP[i].t>t)i--;if(i<0){const k=lin(31.5,HOP[0].t,t);return[mix(s0[0],HOP[0].x,k),mix(s0[1],HOP[0].y,k*k)-Math.sin(k*Math.PI)*140,mix(165,24,out(0,1,k)),9]}const a=HOP[i],b=HOP[i+1];if(!b)return[a.x,a.y,24,t-a.t];const k=(t-a.t)/(b.t-a.t),h=a.r===b.r?95:60;return[mix(a.x,b.x,k),mix(a.y,b.y,k)-4*h*k*(1-k),24,t-a.t]};
-const TIMES='"Liberation Serif"',PF=91;
+const PF=91;
 // the name of the font in use, on a button: the thing everyone has clicked
 function button(x,y,w,h,name,face,dot,open=0){ctx.fillStyle='#fff';ctx.strokeStyle=K;ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(x,y,w,h,h*.24);ctx.fill();ctx.stroke();ctx.save();ctx.textBaseline='alphabetic';ctx.fillStyle=K;label(name,face,x+h*.36+(dot?h*.44:0),y+h*.67,h*.52);ctx.restore();if(dot)disc(x+h*.5,y+h*.5,h*.15,dot);
  ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=h*.07;ctx.beginPath();const a=x+w-h*.55,b=y+h*.5,d=h*.09*(1-2*open);ctx.moveTo(a-h*.17,b-d);ctx.lineTo(a,b+d);ctx.lineTo(a+h*.17,b-d);ctx.stroke()}
@@ -124,4 +151,4 @@ const SC=[[0,salt],
  [41.2,title,(t,f)=>iris(960,395,mix(290,far(960,395),io(41.2,41.65,t)),f),.45]];
 // 2.5 seconds, five beats, were cut out after the mixer: from here on the clock runs that much ahead
 const CUT=2.5,JOIN=15.52;
-window.render=t=>{ctx.globalAlpha=1;if(t<OP-.3)return opener(t);t-=OP;if(t<.25){opener(t+OP);const x=MB[0]+MB[3]/2,y=MB[1]+MB[3]/2;return iris(x,y,mix(17,far(x,y),io(-.3,.25,t)),()=>salt(t))}if(t>=JOIN)t+=CUT;let i=SC.length-1;while(SC[i][0]>t)i--;const[a,f,tr,d]=SC[i];if(tr&&t<a+d){SC[i-1][1](f===oven?t-CUT:t);tr(t,()=>f(t))}else f(t)};
+window.render=t=>{ctx.globalAlpha=1;if(t<OP-.3)return opener(t);t-=OP;if(t<.25){opener(t+OP);const[x,y,z]=seen(...CLK,5.5);return iris(x,y,mix(CLK[2]*z*.96,far(x,y),io(-.3,.25,t)),()=>salt(t))}if(t>=JOIN)t+=CUT;let i=SC.length-1;while(SC[i][0]>t)i--;const[a,f,tr,d]=SC[i];if(tr&&t<a+d){SC[i-1][1](f===oven?t-CUT:t);tr(t,()=>f(t))}else f(t)};

@@ -56,8 +56,9 @@ t=np.arange(int(.35*R))/R;kick=np.sin(2*np.pi*np.cumsum(46+75*np.exp(-t*38))/R)*
 def noise(d,k):return rng.standard_normal(int(d*R))*np.exp(-np.arange(int(d*R))/R*k)
 hat=filt(noise(.05,90),'high',7000);clap=filt(noise(.16,30),'band',[900,3200])
 # 0 the font menu: the same dull note for every ordinary font, then the one that isn't
-for a,g in((.35,.08),(.8,.05),(1.04,.2),(3.58,.2)):add(tick(1.5),a-OP,g,-.2,.1);add(tick(1.9),a-OP+.06,g*.5,-.2,.1)
-for a in(1.5,2.,2.5):add(pluck(53,.35),a-OP,.2,-.2,.12);add(tick(.8),a-OP,.1,-.2,.1)
+for a,g in((1.05,.2),(3.5,.2),(4.1,.16)):add(tick(1.5),a-OP,g,-.2,.1);add(tick(1.9),a-OP+.06,g*.5,-.2,.1)
+add(tick(.7),.36-OP,.16,.1,.1);add(tick(1),.42-OP,.18,.1,.1)
+for a in(1.5,2.,2.25,2.5):add(pluck(53,.35),a-OP,.2,-.2,.12);add(tick(.8),a-OP,.1,-.2,.1)
 for i in range(6):add(kick,i*B-OP,.16,0,.03)
 for i in range(4):add(kick,3+i*B-OP,.27,0,.03);add(hat,3+(i+.5)*B-OP,.05,.3,.15);add(bass((41,45,48,53)[i]),3.25+i*B-OP,.13,0,.05)
 chord([53,60,65,69,72,76,79],3-OP,.1);padat([41,53,57,60,64],3-OP,2.0,.022,cut=1500,a=.1,r=.5);add(whoosh(.7,200,2400,.4),2.93-OP,.2,-.2,.3)
