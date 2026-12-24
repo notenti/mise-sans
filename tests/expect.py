@@ -1,16 +1,16 @@
 """What picture a marked phrase should get, worked out here on its own, separately from the font, so the two can be compared."""
 import re
 W={w:i for i,w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split())}|{'twenty':20,'thirty':30,'forty':40,'fifty':50,'sixty':60,'seventy':70,'eighty':80,'ninety':90}
-V={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125}
+V={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125,'⅜':.375,'⅝':.625,'⅞':.875}
 def number(p):
     """the first amount in the phrase"""
     q=re.sub(r'^(another|at least|up to|about|the remaining|just|only|a full|a good|every)\s+','',p);q=re.sub(r'^(another|at least|up to|about)\s+','',q)
-    m=re.match(r'(\d+)[ ](\d)/(\d)|(\d)/(\d)|(\d+)? ?([½¼¾⅓⅔⅛])|(\d+(?:\.\d+)?)',q)
+    m=re.match(r'(\d+)[ ](\d)/(\d)|(\d)/(\d)|(\d+)? ?([½¼¾⅓⅔⅛⅜⅝⅞])|(\d{1,3}(?:,\d{3})+|\d*[.,]\d+|\d+)',q)
     if m:
         if m[1]:return int(m[1])+int(m[2])/int(m[3])
         if m[4]:return int(m[4])/int(m[5])
         if m[7]:return int(m[6] or 0)+V[m[7]]
-        return float(m[8])
+        return float(m[8].replace(',','') if re.fullmatch(r'\d{1,3}(,\d{3})+',m[8]) else m[8].replace(',','.'))
     if re.match(r'half an? |half hour|a half |one half ',q):return .5
     if re.match(r'three[- ]quarters? of an? ',q):return .75
     if re.match(r'(a|one) quarter ',q):return .25
@@ -23,10 +23,10 @@ def number(p):
     m=re.match(r'([a-z]+)(?:-([a-z]+))?',q)
     if m and m[1] in W:return W[m[1]]+(W.get(m[2],0) if m[2] else 0)
     if re.match(r'(an?|all) ',q) or p.startswith(('a full','a good')):return 1
-FR={.5:'12',.25:'14',.75:'34',.125:'18'}
+FR={1/8:'18',1/4:'14',1/3:'13',1/2:'12',2/3:'23',3/4:'34',**{i/10:'0%d'%i for i in (1,2,3,4,6,7,8,9)}}      # the drawings there are, by how full
 def kit(u,n):
-    w=int(n);f=n-w;k=FR.get(f) or ('13' if abs(f-1/3)<.01 else '23' if abs(f-2/3)<.01 else None)
-    if w+bool(f)>4 or f and not k:return [u+'1']
+    w=int(n);f=round(n-w,6);k=FR[min(FR,key=lambda x:abs(x-f))] if f>=.05 or f and not w else None
+    if w+bool(k)>4 or not w and not k:return [u+'1']
     return [u+'1']*w+([u+k] if k else [])
 def expect(p,kind,where=None):
     """-> list of picture names; oven and thermo without their level"""
@@ -40,8 +40,8 @@ def expect(p,kind,where=None):
         if not u:return None
         if u=='s':return ['clock1'] if not g(r'min') else None
         if u[0]=='h':
-            if n in(.25,.5,.75):return ['clock%d'%(n*60)]
-            return ['hours%d'%(int(n*10) if n in(1.5,2.5,3.5) else max(1,min(12,int(n))))]
+            if 0<n<1:return ['clock%d'%max(1,round(n*60))]
+            q=int(n*4+.5)/4;return ['hours'+(('%g'%q).replace('.','') if q<11 else '%d'%min(12,int(n)))]
         if u.startswith('min') or u=='m':return ['clock%d'%max(1,min(60,int(n)))] if n<80 else ['hours15' if n<110 else 'hours2' if n<140 else 'hours25' if n<170 else 'hours3' if n<200 else 'hours4']
         if u.startswith('w'):return ['cal7' if n==1 else 'cal8']
         if u.startswith(('mo','fo')):return ['cal8']
@@ -60,9 +60,9 @@ def expect(p,kind,where=None):
         m=re.search(r'medium[- ]low|medium[- ]high|medium|low|high',p);return [{'medium-low':'flame2','medium-high':'flame4','medium':'flame3','low':'flame1','high':'flame5'}[m[0].replace(' ','-')]] if m else []
     if kind=='a':
         if n is None:return []
-        if g(r'cup') or re.search(r'[\d½¼¾⅓⅔⅛] ?c\b',raw):return kit('cup',n)
-        if g(r'tbsp|tablespoon') or re.search(r'[\d½¼¾⅓⅔⅛] ?T\b',raw):return kit('tbsp',n)
-        if g(r'tsp|teaspoon') or re.search(r'[\d½¼¾⅓⅔⅛] ?t\b',raw):return kit('tsp',n)
+        if g(r'cup') or re.search(r'[\d½¼¾⅓⅔⅛⅜⅝⅞] ?c\b',raw):return kit('cup',n)
+        if g(r'tbsp|tablespoon') or re.search(r'[\d½¼¾⅓⅔⅛⅜⅝⅞] ?T\b',raw):return kit('tbsp',n)
+        if g(r'tsp|teaspoon') or re.search(r'[\d½¼¾⅓⅔⅛⅜⅝⅞] ?t\b',raw):return kit('tsp',n)
         if g(r'\bpints?\b|\bpts?\b'):return kit('pint',n)
         if g(r'quarts?\b|\bqts?\b'):return kit('quart',n)
         if g(r'\bgal(lons?|s)?\b'):return kit('gal',n)

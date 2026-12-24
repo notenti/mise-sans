@@ -10,8 +10,8 @@ It comes on two sets of letters, with the same network and the same glyphs:
 
 | | Files | Web font |
 | --- | --- | --- |
-| Mise Sans, based on [Allo](https://joshpuckett.me) | `fonts/allo` | 197 KB |
-| Mise Sans Geist, based on [Geist](https://github.com/vercel/geist-font) | `fonts/geist` | 182 KB |
+| Mise Sans, based on [Allo](https://joshpuckett.me) | `fonts/allo` | 208 KB |
+| Mise Sans Geist, based on [Geist](https://github.com/vercel/geist-font) | `fonts/geist` | 191 KB |
 
 ## A recipe set in it
 
@@ -46,16 +46,19 @@ python3 build.py allo      # or geist; writes to fonts/, about 20 seconds
 ```sh
 python3 tests/lines_test.py fonts/allo/MiseSans-Regular.ttf
 python3 tests/table_test.py fonts/allo/MiseSans-Regular.ttf
+python3 tests/amounts_test.py fonts/allo/MiseSans-Regular.ttf
 python3 tests/typing_test.py fonts/allo/MiseSans-Regular.ttf
 ```
 
-Version 0.19 scores the same on both sets of letters:
+Version 0.20 scores the same on both sets of letters:
 
 | Test | Right |
 | --- | ---: |
 | Lines where something should highlight | 722 of 853 |
 | Lines where nothing should | 525 of 568 |
-| Spellings in the terms table (111 terms) | 638 of 667 |
+| Spellings in the terms table (111 terms) | 646 of 675 |
+
+`amounts_test.py` tries every part of a whole (1.6 cups, 3/8 tsp, 1.75 hours) with every measure that fills, and all of them draw the right pictures. Cups, spoons, pints, quarts, gallons and sticks fill to the nearest tenth, quarter or third. Hours go to the nearest quarter.
 
 Typed key by key, a glyph changes its mind 0.48 times a line. Web pages have been checked in Chromium only. On a Mac, installing the font is enough for TextEdit. Google Docs doesn't take outside fonts.
 
