@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mise Sans</title>
+<meta name="claude:search" content="A page to try Mise Sans, a font for recipes. Type or paste a recipe and the font bolds the amounts, times, temperatures and heat and draws a small clock, cups, spoons, flame or thermometer beside them. Sliders change a number and its picture follows. Big type on full color fields, like a type specimen or font tester.">
+<meta name="description" content="A font for recipes. Type or paste one and see it change.">
+<style>
+@font-face{font-family:Mise;src:url(fonts/allo/MiseSans-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Mise;src:url(fonts/allo/MiseSans-SemiBold.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Mise Geist";src:url(fonts/geist/MiseSansGeist-Regular.woff2) format("woff2");font-weight:400}
+:root{color-scheme:light;--ink:#17130E;--cream:#FFF8EA;--bg:#FFC72C;--fg:#17130E;--pad:max(16px,4.5vw)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.5 Mise,system-ui,sans-serif;font-feature-settings:"calt" 0;overflow-x:clip}
+h1,h2,p,ul,pre{margin:0;padding:0}h1,h2,b{font-weight:600}
+.font{font-feature-settings:"calt" var(--on,1),"ss01" var(--on,1),"ss02" var(--on,1),"zz99" var(--z,0)}
+#top{background:var(--bg);color:var(--fg);min-height:100svh;display:flex;flex-direction:column;padding:20px var(--pad);transition:background-color .45s,color .3s}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+h1{font-size:24px;line-height:1.2;letter-spacing:-.02em}
+#box{flex:1;display:flex;align-items:center;cursor:text;padding:28px 0}
+textarea{display:block;width:100%;border:0;padding:0;margin:0;background:none;color:inherit;caret-color:currentColor;font-family:inherit;line-height:1.28;font-size:var(--s,60px);resize:none;overflow:hidden;field-sizing:content;min-height:1.3em;outline:0;border-radius:0}
+.geist textarea{font-family:"Mise Geist",sans-serif}
+textarea::placeholder{color:inherit;opacity:.6}
+textarea::selection{background:color-mix(in srgb,var(--fg) 28%,transparent)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px}
+.set{display:flex;flex-wrap:wrap;gap:8px}
+button,.sw{font:inherit;color:inherit;background:none;border:1.5px solid currentColor;border-radius:99px;min-height:44px;padding:0 17px;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
+button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+@media(hover:hover){button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}button[aria-pressed=true]:hover{background:var(--fg)}}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}textarea:focus-visible{outline:0}
+.pair{display:inline-flex;border:1.5px solid currentColor;border-radius:99px;overflow:hidden}.pair button{border:0;border-radius:99px;min-height:41px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{padding:clamp(28px,4vw,56px) var(--pad);min-height:min(46vw,420px);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.tile p{font-size:clamp(29px,4vw,62px);line-height:1.2}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:linear-gradient(currentColor,currentColor) center/100% 3px no-repeat;color:inherit;cursor:grab;border-radius:9px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:currentColor;border:0}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:currentColor;border:0}
+#how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 7vw;padding:clamp(44px,7vw,96px) var(--pad)}
+h2{font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-.025em;margin-bottom:18px}
+#how p{max-width:58ch;margin-bottom:14px}
+pre{background:var(--ink);color:var(--cream);border-radius:14px;padding:20px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;margin-bottom:14px}
+@media(max-width:700px){.tiles,#how{grid-template-columns:minmax(0,1fr)}.tile{min-height:250px}button{padding:0 14px}#box{padding:22px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<section id="top">
+<header><h1>Mise Sans</h1><p>A font for recipes. Type or paste one.</p></header>
+<label id="box"><textarea id="try" class="font" aria-label="Type or paste a recipe" placeholder="Type or paste a recipe" spellcheck="false" autocapitalize="sentences"></textarea></label>
+<div class="bar">
+<div class="set" id="picks"></div>
+<div class="set"><span class="pair" role="group" aria-label="Compare"><button id="with" type="button" aria-pressed="true">Mise Sans</button><button id="plain" type="button" aria-pressed="false">Plain</button></span><button id="geist" type="button" aria-pressed="false">Geist letters</button><button id="copy" type="button">Copy text</button><button id="clear" type="button">Clear</button></div>
+</div>
+</section>
+<section class="tiles" id="tiles" aria-label="Drag a number"></section>
+<section id="how">
+<div><h2>The font does the reading</h2>
+<p>A small neural network is stored inside the font file. Your browser runs it as it draws the letters, and the network decides which words are amounts, times, temperatures, heat or sizes.</p>
+<p>Your text never changes. Copy it and you get plain words. Nothing you type leaves this page.</p>
+<p>It gets some lines wrong. In our tests it got 85% of the lines that had something to mark, and correctly left 92% of the rest alone.</p></div>
+<div><h2>Use it on a site</h2>
+<pre><code>@font-face {
+  font-family: 'Mise Sans';
+  src: url(MiseSans-Regular.woff2) format('woff2');
+}
+.step {
+  font-family: 'Mise Sans';
+  font-feature-settings: 'ss01', 'ss02';
+}</code></pre>
+<p>It is one file of about 200 KB. The letters come from Allo by Josh Puckett, or from Geist by Vercel, and the license is the SIL Open Font License.</p></div>
+</section>
+<script>{
+const $=i=>document.getElementById(i),box=$('try'),C='#FFF8EA',K='#17130E',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const X=[['Soup','#FFC72C',K,'Melt 2 tbsp butter over medium heat. Add 3 cups stock and simmer for 20 minutes.'],
+['Cookies','#FFB3C7',K,'Beat in 2 eggs and 1 tsp vanilla. Bake at 350°F for 12 minutes.'],
+['Chili','#D92B14',C,'Brown the beef over high heat, then cook on low heat for 3 hours.'],
+['Bread','#0E5A44',C,'Mix 4 cups flour with a pinch of salt. Let it rise overnight.'],
+['Pickles','#2747FF',C,'Boil 2 cups vinegar with 1/4 cup sugar. Chill for 3 days.'],
+['Whole recipe','#10163F',C,'Skillet cornbread\nHeat the oven to 425°F. Put 2 tbsp butter in a 10-inch skillet and slide it in to melt.\nWhisk 1 1/2 cups cornmeal with 1/2 cup flour, 1 tbsp sugar and 1 tsp salt.\nStir in 2 eggs and 1 1/4 cups buttermilk. Let the batter rest for 10 minutes.\nPour it into the hot skillet and bake for 20-25 minutes, until golden.\nCool for 15 minutes. It keeps for 2 days.']];
+// The font reads one printed line at a time, so a number and its unit are held together. Each swap is one character for one, so the cursor stays put.
+const hold=s=>s.replace(/([\d½¼¾⅓⅔⅛]) (?=(?:minutes?|mins?|hours?|hrs?|h|m|seconds?|secs?|days?|weeks?|months?|degrees|tsp|tbsp|teaspoons?|tablespoons?|cups?|pints?|pts?|quarts?|qts?|gallons?|gal|lit(?:er|re)s?|l|fl oz|sticks?|cans?|jars?|packets?|packages?|cloves?|stalks?|sprigs?|slices?|pieces?|batches|times|oz|ounces?|lbs?|pounds?|kg|g|ml|cm|mm|inch(?:es)?)\b)/g,'$1\u00a0').replace(/(\d) (?=\d\/\d)/g,'$1\u00a0').replace(/([\d½¼¾⅓⅔⅛])-(?=[\da-z½¼¾⅓⅔⅛])/g,'$1\u2011').replace(/\b(medium)-(?=high|low)/gi,'$1\u2011').replace(/\b(to|at|the|a|low|bare|gentle|rolling|full) (?=(?:a )?(?:(?:low|bare|gentle|rolling|full) )?(?:boil|simmer|remaining|rest)\b)/g,'$1\u00a0').replace(/\b(at|to|until|about) (?=\d)/gi,'$1\u00a0').replace(/\b(at) (?=least\b)/gi,'$1\u00a0');
+const live=s=>hold(s).replace(/([\d½¼¾⅓⅔⅛]) /g,'$1\u00a0').replace(/([\d½¼¾⅓⅔⅛])-$/,'$1\u2011').replace(/\b(medium)-$/i,'$1\u2011');
+// "medium-high heat" split over two lines would lose its flame
+const heat=s=>s.replace(/\b(low|medium|high) (?=heat\b)/gi,'$1\u00a0');
+const back=s=>s.replace(/\u00a0/g,' ').replace(/\u2011/g,'-');
+// Chrome keeps its old drawing of a line while you add to the end of it. Switching a feature the font doesn't have makes it draw the line again.
+let flip=0;const redraw=()=>box.style.setProperty('--z',flip^=1);
+const fit=n=>{const w=box.clientWidth||600,s=Math.sqrt(w*Math.max(240,innerHeight-(w<640?400:270))/(n*.74));box.style.setProperty('--s',Math.round(Math.max(w<640?21:24,Math.min(w*.105,92,s)))+'px');if(!CSS.supports('field-sizing','content')){box.style.height='auto';box.style.height=box.scrollHeight+'px'}};
+const room=()=>{const v=box.value;return Math.max(24,v.length+v.split('\n').length*12-12)};
+// Make the swaps as an edit, so undo still works.
+const keep=()=>{const v=box.value,h=heat(live(v));if(h===v)return;let a=0,b=v.length;while(v[a]===h[a])a++;while(v[b-1]===h[b-1])b--;const s=box.selectionStart,e=box.selectionEnd;box.setSelectionRange(a,b);if(document.activeElement!==box||!document.execCommand('insertText',false,h.slice(a,b)))box.value=h;box.setSelectionRange(s,e)};
+let timer;const stop=()=>{clearTimeout(timer);timer=0};
+let full='';const finish=()=>{if(timer){stop();box.value=full;redraw()}};
+const pressed=(id,on)=>$(id).setAttribute('aria-pressed',on);
+const show=i=>{stop();const[,bg,fg,text]=X[i];$('top').style.setProperty('--bg',bg);$('top').style.setProperty('--fg',fg);[...$('picks').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ full=heat(hold(text));fit(text.length+(text.split('\n').length-1)*12);if(calm||text.length>200){box.value=full;redraw();return}
+ let n=0;const step=()=>{box.value=heat(live(full.slice(0,++n)));redraw();if(n<full.length)timer=setTimeout(step,/[.,]/.test(full[n-1])?170:26+Math.random()*34);else{box.value=full;timer=0}};timer=setTimeout(step,250)};
+$('picks').append(...X.map(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>show(i);return b}));
+for(const e of['pointerdown','keydown','focus'])box.addEventListener(e,finish);
+let was=0;box.addEventListener('input',e=>{stop();redraw();[...$('picks').children].forEach(b=>b.setAttribute('aria-pressed',false));if(!e.isComposing&&!/^history/.test(e.inputType||''))keep();const n=room();if(n>was*1.15||n<was*.7||e.inputType==='insertFromPaste'){was=n;fit(Math.max(60,n*1.1))}else if(!CSS.supports('field-sizing','content')){box.style.height='auto';box.style.height=box.scrollHeight+'px'}});
+box.addEventListener('compositionend',()=>setTimeout(keep));
+for(const k of['copy','cut'])box.addEventListener(k,e=>{const a=box.selectionStart,b=box.selectionEnd;if(a===b)return;e.preventDefault();e.clipboardData.setData('text/plain',back(box.value.slice(a,b)));if(k==='cut')document.execCommand('delete')});
+$('copy').onclick=async()=>{finish();let ok=1;try{await navigator.clipboard.writeText(back(box.value))}catch{ok=0;box.focus();box.select()}$('copy').textContent=ok?'Copied':'Selected';setTimeout(()=>$('copy').textContent='Copy text',1600)};
+$('clear').onclick=()=>{finish();box.focus();box.select();if(!document.execCommand('delete'))box.value='';was=0;fit(60)};
+const mode=on=>{document.documentElement.style.setProperty('--on',on);pressed('with',!!on);pressed('plain',!on);redraw()};
+$('with').onclick=()=>mode(1);$('plain').onclick=()=>mode(0);
+$('geist').onclick=()=>{const g=document.body.classList.toggle('geist');pressed('geist',g);redraw()};
+addEventListener('resize',()=>fit(Math.max(60,room())));
+const H=['low','medium-low','medium','medium-high','high'];
+const D=[['Minutes','#FFF8EA',K,5,55,5,20,v=>`Simmer for ${v} minutes.`],['Cups','#FF8A5C',K,1,4,1,3,v=>`Add ${v} ${v>1?'cups':'cup'} stock.`],['Heat','#241712',C,0,4,1,3,v=>`Cook over ${H[v]} heat.`],['Days','#BFE6F2',K,1,7,1,3,v=>`Chill for ${v} ${v>1?'days':'day'}.`]];
+for(const[n,bg,fg,min,max,step,v,f]of D){const t=document.createElement('div'),p=document.createElement('p'),r=document.createElement('input');t.className='tile';t.style.cssText=`background:${bg};color:${fg}`;p.className='font';Object.assign(r,{type:'range',id:'drag-'+n.toLowerCase(),min,max,step,value:v,ariaLabel:n});
+ const set=()=>{p.textContent=heat(hold(f(+r.value)));r.setAttribute('aria-valuetext',back(p.textContent))};r.oninput=set;set();t.append(p,r);$('tiles').append(t)}
+fit(80);document.fonts.load('60px Mise').finally(()=>{if(!box.value&&document.activeElement!==box)show(0)});
+}</script>
+</body></html>
