@@ -1,11 +1,12 @@
 """Score and sound for the film, synthesised from the same marks that drive the picture."""
 import json,wave,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
-R=44100;m=json.load(open('meta.json'));M=m['M'];CUT=2.5;D=M['fin']-CUT;N=int(D*R);rng=np.random.default_rng(7)
+R=44100;m=json.load(open('meta.json'));M=m['M'];CUT=2.5;OP=5.5;D=M['fin']-CUT+OP;N=int(D*R);rng=np.random.default_rng(7)
 dry=np.zeros((N,2));wet=np.zeros((N,2));hz=lambda n:440*2**((n-69)/12)
 def add(s,t,g=1,pan=0,rev=.3):
     if 15.4<=t<17.5:return            # the scene that was cut
     if t>=17.5:t-=CUT
+    t+=OP
     i=int(t*R);
     if i<0:s=s[-i:];i=0
     s=s[:max(0,N-i)]
@@ -39,7 +40,7 @@ def chord(ns,t,g=.1):
     for i,n in enumerate(ns):add(key(n),t+i*.045,g,(-.5+i/len(ns)),.5)
 
 for t,k in m['keys']:
-    if 31.5<t<38.2:continue
+    if 31.5<t<38.2 or k=='w':continue
     v,g={'k':(rng.uniform(.88,1.14),rng.uniform(.11,.17)),' ':(.62,.19),'b':(.78,.13),'a':(1.3,.07)}[k];p=rng.uniform(-.25,.25)
     add(tick(v),t,g,p,.12);add(tick(v*1.25),t+rng.uniform(.045,.07),g*.3,p,.1)   # down, and the softer way up
 B=.5
@@ -54,6 +55,14 @@ def glide(f,g=None):# a tone that follows a curve of pitches, one value a sample
 t=np.arange(int(.35*R))/R;kick=np.sin(2*np.pi*np.cumsum(46+75*np.exp(-t*38))/R)*np.exp(-t*11)
 def noise(d,k):return rng.standard_normal(int(d*R))*np.exp(-np.arange(int(d*R))/R*k)
 hat=filt(noise(.05,90),'high',7000);clap=filt(noise(.16,30),'band',[900,3200])
+# 0 the font menu: the same dull note for every ordinary font, then the one that isn't
+for a,g in((.35,.08),(.8,.05),(1.04,.2),(3.58,.2)):add(tick(1.5),a-OP,g,-.2,.1);add(tick(1.9),a-OP+.06,g*.5,-.2,.1)
+for a in(1.5,2.,2.5):add(pluck(53,.35),a-OP,.2,-.2,.12);add(tick(.8),a-OP,.1,-.2,.1)
+for i in range(6):add(kick,i*B-OP,.16,0,.03)
+for i in range(4):add(kick,3+i*B-OP,.27,0,.03);add(hat,3+(i+.5)*B-OP,.05,.3,.15);add(bass((41,45,48,53)[i]),3.25+i*B-OP,.13,0,.05)
+chord([53,60,65,69,72,76,79],3-OP,.1);padat([41,53,57,60,64],3-OP,2.0,.022,cut=1500,a=.1,r=.5);add(whoosh(.7,200,2400,.4),2.93-OP,.2,-.2,.3)
+for i,q in enumerate((77,79,84,89)):add(pluck(q),3.12+i*.12-OP,.12,-.4+.25*i,.4)
+add(whoosh(.7,250,1800,.6),-.4,.16,-.2,.3)
 # 1 salt: every grain
 x=np.zeros(int(3*R))
 for i in range(900):

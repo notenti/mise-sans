@@ -1,7 +1,19 @@
 // One circle: the salt, the cup, the pan, the burner, the bowl, the bulb, the clock, the sun, the ball, the moon and the dot on the i are all the same circle.
 const K='#17130E',C='#FFF8EA',RED='#F4552F',HOT='#FF4B2B',YEL='#FFC72C',NAVY='#10163F',CUP=[1385,540,340];
-const L={};for(const n in LN)if(!/mise|tag/.test(n))L[n]=new Line(n);
+const L={};for(const n in LN)if(!/mise|tag|^o\d/.test(n))L[n]=new Line(n);
 const iris=(x,y,r,f)=>inside(()=>ctx.arc(x,y,Math.max(0,r),0,7),f),far=(x,y)=>Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+4;
+
+// 0. the same words in one font after another, picked from a menu. Only the last one reads them.
+const OP=5.5,OX=120,OS=112,OY=[796,962],FM=[['Arial','"Liberation Sans"',OS*.98],['Charter','"Bitstream Charter"',OS*1.0],['Courier New','"Liberation Mono"',94],['Mise Sans','mise',OS],['Times New Roman',null,0]],OT=['Simmer 2 cups of stock','over low heat for 20 minutes.'],MB=[OX-8,84,720,112],row=i=>MB[1]+MB[3]+14+i*84;
+function opener(t){bg(C);const at=[1.5,2,2.5,3],pick=at.filter(a=>t>=a).length-1,f=Math.max(0,pick),menu=t>=1.05&&t<3.6,G=pick>=3,k=io(3,3.55,t),X0=MB[0]+50,Y0=row(3)+42;
+ const PT=[[0,1500,1060],[.35,OX,OY[0]-30],[.84,OX+1530,OY[1]-24],[1.02,MB[0]+560,MB[1]+66],[1.2,MB[0]+560,MB[1]+66],[1.46,MB[0]+500,row(0)+50],[1.62,MB[0]+500,row(0)+50],[1.97,MB[0]+490,row(1)+50],[2.15,MB[0]+490,row(1)+50],[2.47,MB[0]+480,row(2)+50],[2.65,MB[0]+480,row(2)+50],[2.96,MB[0]+470,row(3)+52],[3.75,MB[0]+470,row(3)+52],[4.6,1500,560]];let i=PT.length-1;while(i&&PT[i][0]>t)i--;const a=PT[i],b=PT[i+1]||a,q=b===a?0:sm(a[0],b[0],t),px=mix(a[1],b[1],q),py=mix(a[2],b[2],q);
+ const plain=i=>{const[,face,s]=FM[Math.min(2,i)];ctx.textBaseline='alphabetic';ctx.font=`400 ${s}px ${face}`;OT.forEach((l,j)=>{const w=ctx.measureText(l).width,low=t>.84||py>OY[0]+34,p=t<.36?0:t>.84||(j===0&&low)?1:j===1&&!low?0:cl((px-OX)/w);if(p>0){ctx.fillStyle='#B9D5FF';ctx.fillRect(OX-6,OY[j]-OS*.92,(w+12)*p,OS*1.24)}ctx.fillStyle=K;ctx.fillText(l,OX,OY[j])})};
+ plain(f);if(G)iris(X0,Y0,far(X0,Y0)*k,()=>{bg(YEL);['o1','o2'].forEach((n,j)=>{const F=LN[n].runs[OT[j]];if(t<3.6){ctx.fillStyle='#FFE9A8';ctx.fillRect(OX-6,OY[j]-OS*.92,F.w*OS+12,OS*1.24)}let q=0;for(const[g,c,x,p,w]of F.g){const m={x:OX+x*OS,y:OY[j],r:0,z:1,a:1};if(p){const a=3.08+j*.1+x*.022;m.z=back(a,a+.4,t,2.8);q=lin(a,a+.55,t);if(q>0&&q<1){ctx.strokeStyle=HOT;ctx.globalAlpha=1-q;ctx.lineWidth=16*(1-q);ctx.beginPath();ctx.arc(m.x+(BOX[g][0]+BOX[g][2])/2*OS,m.y-OS*.36,OS*(.4+1.2*out(0,1,q)),0,7);ctx.stroke();ctx.globalAlpha=1}}if(m.z>0)put(g,m,OS,w,K)}})});
+ const cur=menu?0:G?3:0;button(...MB,FM[cur][0],FM[cur][1],G&&!menu?'#0E5A44':null,menu?1:0);
+ if(menu){const u=out(1.05,1.2,t),h=(5*84+20)*u;ctx.fillStyle='#fff';ctx.strokeStyle=K;ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(MB[0],row(0)-10,MB[2],h,26);ctx.fill();ctx.stroke();ctx.save();ctx.clip();FM.forEach(([n,face],i)=>{const y=row(i);if(pick===i-0&&pick>0||pick===0&&i===0&&t>=1.5){ctx.fillStyle=i===3?K:'#E9E2D3';ctx.beginPath();ctx.roundRect(MB[0]+12,y+2,MB[2]-24,80,18);ctx.fill()}ctx.fillStyle=pick===3&&i===3?C:K;ctx.textBaseline='alphabetic';label(n,face||TIMES,MB[0]+100,y+60,54);if(i===(pick>=0?pick:0))disc(MB[0]+50,y+42,14,i===3?YEL:HOT)});ctx.restore()}
+ // the pointer
+ const z=1-.14*[1.04,3.58].reduce((v,c)=>v+Math.max(0,1-Math.abs(t-c)/.08),0);
+ ctx.save();ctx.translate(px,py);ctx.scale(3.3*z,3.3*z);ctx.beginPath();[[0,0],[0,17],[3.9,13.4],[6.5,19.4],[9.2,18.2],[6.6,12.4],[12,12.1]].forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.stroke();ctx.fillStyle='#000';ctx.fill();ctx.restore()}
 
 // 1. salt: 900 grains fall and settle into a disc
 const GR=[...Array(900)].map((_,i)=>{const r=Math.sqrt((i+.5)/900)*290,a=i*2.39996;return{x:Math.cos(a)*r,y:Math.sin(a)*r,t:i<14?.55+i*.05:M.pinch+.02+.95*(i/900)**.8+rnd(i)*.1,r:rnd(i+5)*6,s:7+4*rnd(i+9),sx:(rnd(i+31)-.5)*150}});
@@ -70,11 +82,19 @@ function sun(t){const G=740;let d=0;while(d<2&&t>=DAY[d+1][0])d++;const k=lin(DA
  L.sun.draw(t,{...Q,caret:1,col:cm('#9FC7B4',C,lit)})}
 
 // 9. a whole recipe; the circle is the ball that bounces along it
-const PX=120,PS=89,PY=i=>222+i*172,PCOL=n=>/cup/.test(n)?RED:/tsp|tbsp/.test(n)?'#2747FF':/stick/.test(n)?'#F29A00':/flame|thermo/.test(n)?HOT:/clock|hours/.test(n)?'#0E5A44':'#3B3FA8';
-const HOP=[];PAGE.forEach((l,r)=>l.hops.forEach(([t,i],j)=>{const p=l.g.find(g=>g[3]&&g[1]===i),e=l.hops[j+1]?.[1]??1e9,b=p&&BOX[p[0]];HOP.push({t,r,i,e,pic:p?.[0],x:PX+(p?p[2]+(b[0]+b[2])/2:l.c[i]+.5)*PS,y:PY(r)-PS*.92-24})}));
+const PX=120,PS=89,PY=i=>282+i*166,PCOL=n=>/cup/.test(n)?RED:/tsp|tbsp/.test(n)?'#2747FF':/stick/.test(n)?'#F29A00':/flame|thermo/.test(n)?HOT:/clock|hours/.test(n)?'#0E5A44':'#3B3FA8';
+const HOP=[{t:32,r:-1,i:0,e:0,x:430,y:44-24}];PAGE.forEach((l,r)=>l.hops.forEach(([t,i],j)=>{const p=l.g.find(g=>g[3]&&g[1]===i),e=l.hops[j+1]?.[1]??1e9,b=p&&BOX[p[0]];HOP.push({t,r,i,e,pic:p?.[0],x:PX+(p?p[2]+(b[0]+b[2])/2:l.c[i]+.5)*PS,y:PY(r)-PS*.92-24})}));
 const ball=t=>{const s0=[960,350];let i=HOP.length-1;while(i>=0&&HOP[i].t>t)i--;if(i<0){const k=lin(31.5,HOP[0].t,t);return[mix(s0[0],HOP[0].x,k),mix(s0[1],HOP[0].y,k*k)-Math.sin(k*Math.PI)*140,mix(165,24,out(0,1,k)),9]}const a=HOP[i],b=HOP[i+1];if(!b)return[a.x,a.y,24,t-a.t];const k=(t-a.t)/(b.t-a.t),h=a.r===b.r?95:60;return[mix(a.x,b.x,k),mix(a.y,b.y,k)-4*h*k*(1-k),24,t-a.t]};
-function page(t){bg(C);PAGE.forEach((l,r)=>{const hs=HOP.filter(h=>h.r===r);for(const[g,c,x,p,w]of l.g){const h=hs.filter(h=>h.i<=c).pop(),age=t-h.t,k=lin(0,.1,age);const m={x:PX+x*PS,y:PY(r),r:0,z:1,a:1};
-   if(p){const j=l.g.filter(q=>q[3]&&q[1]===c&&q[2]<x).length,z=back(j*.05,j*.05+.35,age,2.6);if(!z)continue;m.z=z;put(g,m,PS,w,PCOL(g))}else{m.a=mix(.13*sm(31.6,32,t),1,k);m.y+=age>0?Math.sin(lin(0,.22,age)*Math.PI)*7:0;put(g,m,PS,w,K)}}});
+const TIMES='"Liberation Serif"',PF=91;
+// the name of the font in use, on a button: the thing everyone has clicked
+function button(x,y,w,h,name,face,dot,open=0){ctx.fillStyle='#fff';ctx.strokeStyle=K;ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(x,y,w,h,h*.24);ctx.fill();ctx.stroke();ctx.save();ctx.textBaseline='alphabetic';ctx.fillStyle=K;label(name,face,x+h*.36+(dot?h*.44:0),y+h*.67,h*.52);ctx.restore();if(dot)disc(x+h*.5,y+h*.5,h*.15,dot);
+ ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=h*.07;ctx.beginPath();const a=x+w-h*.55,b=y+h*.5,d=h*.09*(1-2*open);ctx.moveTo(a-h*.17,b-d);ctx.lineTo(a,b+d);ctx.lineTo(a+h*.17,b-d);ctx.stroke()}
+function label(n,face,x,y,s){if(face==='mise'){for(const[g,,gx,,w]of LN.mise.runs['Mise Sans'].g)put(g,{x:x+gx*s,y,r:0,z:1,a:1},s,w,ctx.fillStyle)}else{ctx.font=`400 ${s}px ${face}`;ctx.fillText(n,x,y)}}
+function page(t){bg(C);const on=t>=32;button(PX-6,44,620,96,on?'Mise Sans':'Times New Roman',on?'mise':TIMES,on?HOT:null);
+ PAGE.forEach((l,r)=>{let x=PX;l.hops.forEach(([h,i],j)=>{const e=l.hops[j+1]?.[1]??l.s.length,txt=l.s.slice(i,e),age=t-h,mw=(l.c[e]-l.c[i])*PS;ctx.font=`400 ${PF}px ${TIMES}`;const tw=ctx.measureText(txt).width;
+   if(age<0){ctx.fillStyle='#6F675C';ctx.textBaseline='alphabetic';ctx.fillText(txt,x,PY(r));x+=tw;return}
+   for(const[g,c,gx,p,w]of l.g){if(c<i||c>=e)continue;const m={x:x+(gx-l.c[i])*PS,y:PY(r),r:0,z:1,a:1};if(p){const n=l.g.filter(q=>q[3]&&q[1]===c&&q[2]<gx).length;m.z=back(n*.05,n*.05+.35,age,2.6);if(m.z>0)put(g,m,PS,w,PCOL(g))}else{m.y+=Math.sin(lin(0,.22,age)*Math.PI)*7;put(g,m,PS,w,K)}}
+   x+=mw})});
  for(const h of HOP){const k=lin(h.t,h.t+.5,t);if(h.pic&&k>0&&k<1){ctx.strokeStyle=PCOL(h.pic);ctx.globalAlpha=1-k;ctx.lineWidth=14*(1-k);ctx.beginPath();ctx.arc(h.x,PY(h.r)-PS*.36,PS*(.45+1.15*out(0,1,k)),0,7);ctx.stroke();ctx.globalAlpha=1}}
  const[x,y,r,age]=ball(t),sq=1-.24*Math.exp(-age*30)*(r<30);ctx.fillStyle=cm(YEL,HOT,lin(31.5,31.9,t));ctx.beginPath();ctx.ellipse(x,y+r*(1-sq),r*(2-sq),r*sq,0,0,7);ctx.fill()}
 
@@ -104,4 +124,4 @@ const SC=[[0,salt],
  [41.2,title,(t,f)=>iris(960,395,mix(290,far(960,395),io(41.2,41.65,t)),f),.45]];
 // 2.5 seconds, five beats, were cut out after the mixer: from here on the clock runs that much ahead
 const CUT=2.5,JOIN=15.52;
-window.render=t=>{if(t>=JOIN)t+=CUT;ctx.globalAlpha=1;let i=SC.length-1;while(SC[i][0]>t)i--;const[a,f,tr,d]=SC[i];if(tr&&t<a+d){SC[i-1][1](f===oven?t-CUT:t);tr(t,()=>f(t))}else f(t)};
+window.render=t=>{ctx.globalAlpha=1;if(t<OP-.3)return opener(t);t-=OP;if(t<.25){opener(t+OP);const x=MB[0]+MB[3]/2,y=MB[1]+MB[3]/2;return iris(x,y,mix(17,far(x,y),io(-.3,.25,t)),()=>salt(t))}if(t>=JOIN)t+=CUT;let i=SC.length-1;while(SC[i][0]>t)i--;const[a,f,tr,d]=SC[i];if(tr&&t<a+d){SC[i-1][1](f===oven?t-CUT:t);tr(t,()=>f(t))}else f(t)};
