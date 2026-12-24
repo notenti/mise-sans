@@ -202,7 +202,6 @@ for n, h in enumerate((2.6, 5.6, 8.6, 11.4), 1): pic(f'thermo{n}', all_(line('M4
 # hours sweep a 12-hour face the way minutes sweep a 60-minute one, in a heavier rim so 3 hours can't pass for 15 minutes
 def hour_face(h):
     h = min(h, 11)          # never a whole circle, which reads as a button
-    if os.environ.get('HOUR') == 'dark': return op(dot(12, 12, 10.9), pie(0, h / 12, 8.4), 'DIFFERENCE')
     return op(ring(12, 12, 9.45, 2.9), pie(0, h / 12, 7), 'UNION')
 HALVES = {15: 1.5, 25: 2.5, 35: 3.5}
 for n, h in {**{n: n for n in range(1, 13)}, **HALVES}.items():
