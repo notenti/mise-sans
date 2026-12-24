@@ -4,12 +4,12 @@ const L={};for(const n in LN)if(!/mise|tag/.test(n))L[n]=new Line(n);
 const iris=(x,y,r,f)=>inside(()=>ctx.arc(x,y,Math.max(0,r),0,7),f),far=(x,y)=>Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+4;
 
 // 1. salt: 900 grains fall and settle into a disc
-const GR=[...Array(900)].map((_,i)=>{const r=Math.sqrt((i+.5)/900)*290,a=i*2.39996;return{x:Math.cos(a)*r,y:Math.sin(a)*r,t:i<14?.5+i*.05:1.12+1.25*(i/900)**.8+rnd(i)*.12,r:rnd(i+5)*6,s:7+4*rnd(i+9),sx:(rnd(i+31)-.5)*150}});
+const GR=[...Array(900)].map((_,i)=>{const r=Math.sqrt((i+.5)/900)*290,a=i*2.39996;return{x:Math.cos(a)*r,y:Math.sin(a)*r,t:i<14?.55+i*.05:M.pinch+.02+.95*(i/900)**.8+rnd(i)*.1,r:rnd(i+5)*6,s:7+4*rnd(i+9),sx:(rnd(i+31)-.5)*150}});
 function salt(t){bg('#0E5A44');const g=io(2.72,3,t);for(const p of GR){const k=lin(p.t,p.t+.5,t);if(!k)continue;const b=bounce(0,1,k),x=960+mix(p.sx,p.x,out(0,1,k)),y=mix(-60,430+p.y,b);ctx.save();ctx.translate(x,y);ctx.rotate(p.r+(1-k)*7);const s=p.s*(1+g*2.2);ctx.fillStyle=C;ctx.fillRect(-s/2,-s/2,s,s);ctx.restore()}
- L.salt.draw(t,{x:960,y:915,s:150,al:.5,col:C,early:1,ent:(m,G,s)=>{const k=bounce(0,.4,G.age);m.y-=(1-k)*260;m.a=lin(0,.05,G.age)}})}
+ L.salt.draw(t,{x:960,y:915,s:150,al:.5,col:C})}
 
 // 2. cups, from above
-function cups(t){bg(RED);const m=io(3,3.6,t),X=mix(960,CUP[0],m),Y=mix(430,CUP[1],m),n=back(M.three-.05,M.three+.8,t,1.1)*(1-io(5.6,6.05,t)),R=mix(290,CUP[2],m),r=mix(R,R*.52,n),pour=out(M.one-.25,M.one+.5,t);
+function cups(t){bg(RED);const m=io(3,3.6,t),X=mix(960,CUP[0],m),Y=mix(430,CUP[1],m),n=back(M.three,M.three+.8,t,1.1)*(1-io(5.6,6.05,t)),R=mix(290,CUP[2],m),r=mix(R,R*.52,n),pour=out(M.one-.25,M.one+.5,t);
  [[-.05,-1.0],[-1.02,.72],[.98,.72]].forEach(([a,b],i)=>{if(i&&n<=0)return;const x=X+a*R*.58*n+62*n,y=Y+b*R*.63*n,h=back(3.15,3.65,t);ctx.save();ctx.translate(x,y);ctx.rotate([-.6,1.75,.55][i]);ctx.fillStyle=C;ctx.beginPath();ctx.roundRect(r*.6,-r*.15,r*(.25+.55*h),r*.3,r*.15);ctx.fill();ctx.restore();
   disc(x,y,r,C);disc(x,y,r*.86*sm(3,3.3,t),'#E9DDC4');const p=i?1:pour;disc(x,y,r*.86*p,YEL);const w=t*2.2+i*2;disc(x-r*(.22+.03*Math.cos(w))*p,y-r*(.25+.03*Math.sin(w))*p,r*.2*p,'#FFDD6E')});
  L.cups.draw(t,{x:105,y:578,s:104,col:C})}
@@ -17,14 +17,15 @@ function cups(t){bg(RED);const m=io(3,3.6,t),X=mix(960,CUP[0],m),Y=mix(430,CUP[1
 // 3. butter melting in a pan, the sentence written round the rim
 function pan(t){bg('#FFB3C7');const m=io(6,6.55,t),X=mix(CUP[0],960,m),Y=540,R=mix(CUP[2],318,m),h=back(6.3,6.75,t),D='#2B2523';
  ctx.fillStyle=D;ctx.beginPath();ctx.roundRect(X-44,Y+R-60,88,h*420,20);ctx.fill();disc(X,Y,R,D);disc(X,Y,R*.9,'#3B3330');const y0=1-io(6,6.4,t);if(y0>0){disc(X,Y,R*y0,C);disc(X,Y,R*.86*y0,YEL)}
- const d=lin(6.6,6.95,t),q=sm(7.15,8.75,t),fall=1-(1-inn(0,1,d)),wob=sm(6.95,7.05,t)*(1-sm(7.05,7.5,t))*Math.sin((t-6.95)*32)*.06;
+ const A0=M.stick+.02,d=lin(A0,A0+.35,t),q=sm(A0+.5,A0+1.8,t),fall=1-(1-inn(0,1,d)),wob=sm(A0+.35,A0+.45,t)*(1-sm(A0+.45,A0+.9,t))*Math.sin((t-A0-.35)*32)*.06;
  if(d>0){const z=mix(2.6,1,fall),a=-.35+q*.9;ctx.save();ctx.translate(X-30*(1-q),Y+10*(1-q));ctx.rotate(a);
   const blob=(w,hh,sq,am,col)=>{ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<=120;i++){const u=i/120*Math.PI*2,c=Math.cos(u),s=Math.sin(u),e=2/sq,x=Math.sign(c)*Math.abs(c)**e*w,y=Math.sign(s)*Math.abs(s)**e*hh,k=1+am*(Math.sin(u*3+t*2)+.7*Math.sin(u*5-t*2.6)+.5*Math.sin(u*2+t));ctx.lineTo(x*k,y*k)}ctx.fill()};
   if(d<1)ctx.globalAlpha=lin(0,.3,d);const am=.05*Math.sin(q*Math.PI);
   if(q>0)blob(mix(120,262,q),mix(58,262,q**.7),mix(9,2,Math.min(1,q*2)),am,'#FFB81F');const s=1-sm(.45,1,q);if(s>0){blob(126*z*(1+wob)*s,60*z*(1-wob)*s,mix(12,3,q),am,YEL);blob(112*z*(1+wob)*s,46*z*(1-wob)*s,mix(12,3,q),am,'#FFE27A')}ctx.restore();
-  for(let i=0;i<34;i++){const b=8+rnd(i)*1.3,k=lin(b,b+.55,t);if(!k||k>=1)continue;const a=rnd(i+3)*7,r=Math.sqrt(rnd(i+8))*225;ctx.globalAlpha=1-k*k;disc(X+Math.cos(a)*r,Y+Math.sin(a)*r,(6+16*rnd(i+4))*out(0,1,k),'#FFE9A0');ctx.globalAlpha=1}}
- const F=LN.pan.runs['Melt 1 stick of butter in a wide pan.'],s=94,r=372,A=F.w*s/r,a0=-Math.PI/2-A/2-.02,T=L.pan.at(t);
- for(const G of T.L){const w=(BOX[G.g]?BOX[G.g][0]+BOX[G.g][2]:G.w)*s,a=a0+(F.g.find(g=>g[1]===G.c&&g[0]===G.g)[2]*s+w/2)/r,k=back(0,.4,G.age-(G.pic?.08:0),1.8),rr=r+(1-k)*150+30*0;if(k<=0)continue;ctx.save();ctx.translate(X,Y);ctx.rotate(a+Math.PI/2+(1-k)*.25);ctx.translate(-w/2,-rr);ctx.globalAlpha=cl(G.age/.1);ctx.scale(s/U,-s/U);ctx.fillStyle=K;ctx.fill(P[G.g]);ctx.restore()}}
+  for(let i=0;i<34;i++){const b=8.45+rnd(i)*.9,k=lin(b,b+.55,t);if(!k||k>=1)continue;const a=rnd(i+3)*7,r=Math.sqrt(rnd(i+8))*225;ctx.globalAlpha=1-k*k;disc(X+Math.cos(a)*r,Y+Math.sin(a)*r,(6+16*rnd(i+4))*out(0,1,k),'#FFE9A0');ctx.globalAlpha=1}}
+ const s=92,r=372,T=L.pan.at(t),a0=-Math.PI/2-T.w*s/r/2-.02,on=(x,z,g)=>{ctx.save();ctx.translate(X,Y);ctx.rotate(a0+x*s/r+Math.PI/2);ctx.scale(z,z);ctx.fillStyle=K;g();ctx.restore()};
+ for(const G of T.L){const b=BOX[G.g],w=b?b[0]+b[2]:G.w,z=G.pic?back(.03,.27,G.age,2):1;if(z>0)on(G.x+w/2,1,()=>{ctx.translate(-w/2*s*z,-r-(1-z)*s*.3);ctx.scale(z*s/U,-z*s/U);ctx.fill(P[G.g])})}
+ if(t>6.1&&L.pan.lit(T))on(T.car,1,()=>ctx.fillRect(-2,-r-s*.86,4,s*1.1))}
 
 // 4. the burner, coming up like a sun
 function fire(t){const hi=sm(M.high-.05,M.high+.5,t),lo=sm(M.low,M.low+.5,t),X=960,Y=1090,up=back(9.6,10.1,t,1.1);bg(cm('#1D120E','#E8321A',hi));
@@ -45,7 +46,7 @@ function oven(t){const v=350*back(M.bake-.02,M.bake+1.15,t,.9),w=lin(0,350,v);bg
  ctx.fillStyle=C;const tb=Y-(Y+200)*out(18.05,18.5,t);ctx.beginPath();ctx.roundRect(X-78,tb,156,Y-tb,78);ctx.fill();disc(X,Y,R+24*k,C);
  ctx.save();ctx.font='600 58px Mise';ctx.textBaseline='middle';ctx.globalAlpha=sm(18.3,18.6,t);for(let d=0;d<=520;d+=10){const y=top-(d-cam)*px;if(y>Y-190||y<-40)continue;const b=d%50===0;ctx.fillStyle=K;ctx.fillRect(X+100,y-(b?5:2.5),b?64:32,b?10:5);if(b){ctx.fillStyle=d===350&&v>300?HOT:K;ctx.fillText(d,X+184,y+3)}}ctx.restore();
  ctx.fillStyle=HOT;ctx.beginPath();ctx.roundRect(X-52,top,104,Y-top+10,[52,52,0,0]);ctx.fill();disc(X,Y,R*(1+.025*Math.sin(t*12)*w),HOT);disc(X-50*k,Y-48*k,24*k,'#FF9C82');
- L.oven.draw(t,{x:105,y:600,s:138,col:K,pcol:HOT,ent:(m,G,s)=>{m.y+=(1-out(0,.35,G.age))*s*.7;m.a=lin(0,.12,G.age)}})}
+ L.oven.draw(t,{x:105,y:600,s:138,col:K,pcol:HOT})}
 
 // 7. the clock, with the sentence across it
 const mins=t=>{let m=0;[[10,M.m10-.45],[15,M.m15-.05],[20,M.m20-.1],[45,M.m45-.05]].reduce((p,[to,at])=>{const n=(to-p)/5,g=to===45?.12:.17;for(let i=0;i<n;i++)m+=5*back(at+i*g,at+i*g+g*1.2,t,2.4);return to},0);return m};
@@ -53,7 +54,7 @@ function clock(t){const X=960,Y=540,H0=M.hours-.1,m=t<H0-.25?mins(t):mix(45,60,i
  const dk=[HOT,'#C4361A','#8A2B16','#562012','#241712'],tx=[C,C,C,C,C],out0=cm(YEL,'#7A3A1C',sm(H0+.5,H0+1.4,t)),R=470*back(20.75,21.2,t,1.6)*(1+.02*Math.sin(m/5*Math.PI*2)*(hour?0:1));
  const base=hour?(done?dk[4]:dk[lp]):C,next=hour?dk[Math.min(4,lp+1)]:HOT,a=hour?(done?0:f):m/60,a1=-Math.PI/2+a*Math.PI*2;
  const face=()=>ctx.arc(X,Y,R,0,7),wedge=()=>{ctx.moveTo(X,Y);ctx.arc(X,Y,R,-Math.PI/2,a1);ctx.closePath()};
- const words=col=>L.clock.draw(t,{x:960,y:716,s:172,al:.5,col,ent:(m,G,s)=>{const d=/[0-9]/.test(G.g)||/^(one|two|four|five|zero)/.test(G.g);if(d){m.y-=(1-back(0,.28,G.age,1.6))*s*.8;m.a=lin(0,.1,G.age)}else m.a=lin(0,.08,G.age)}});
+ const words=col=>L.clock.draw(t,{x:960,y:716,s:172,al:.5,col});
  bg(out0);words(t<H0+.9?K:C);if(R<=1)return;
  disc(X,Y,R,base);const ticks=c=>{if(!hour)for(let i=0;i<12;i++){const u=i/12*Math.PI*2-Math.PI/2,z=i%3?.9:.85;ctx.strokeStyle=c;ctx.lineWidth=i%3?7:15;ctx.beginPath();ctx.moveTo(X+Math.cos(u)*R*z,Y+Math.sin(u)*R*z);ctx.lineTo(X+Math.cos(u)*R*.95,Y+Math.sin(u)*R*.95);ctx.stroke()}};
  iris(X,Y,R,()=>{ticks(K);words(hour?tx[done?4:lp]:K)});if(a>.0005)inside(wedge,()=>{ctx.fillStyle=next;ctx.fillRect(0,0,W,H);ticks(C);words(hour?tx[Math.min(4,lp+1)]:C)})}
@@ -66,7 +67,7 @@ function sun(t){const G=740;let d=0;while(d<2&&t>=DAY[d+1][0])d++;const k=lin(DA
  if(t>=DAY[0][0]){ctx.fillStyle=cm('#FF9A3C','#FFE48A',h);for(let i=0;i<14;i++){ctx.save();ctx.translate(x,y);ctx.rotate(i/14*Math.PI*2+t*.9);ctx.beginPath();ctx.moveTo(R*1.1,-26);ctx.lineTo(R*(1.42+.05*Math.sin(t*9+i*2)),0);ctx.lineTo(R*1.1,26);ctx.fill();ctx.restore()}disc(x,y,R,YEL);ctx.save();ctx.font='600 190px Mise';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#E8641C';ctx.fillText(d+1,x,y+68);ctx.restore()}
  const gy=mix(H+10,G,out(27.5,28,t)),lit=sm(0,.5,h),gr=cm('#0B3A2C','#1F8A5B',lit);ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,gy+26);ctx.quadraticCurveTo(960,gy-26,W,gy+26);ctx.lineTo(W,H);ctx.fill();
  const base=915,s=146,Q={x:960,y:base,s,al:.5,caret:0};ctx.save();ctx.beginPath();ctx.rect(0,gy,W,H);ctx.clip();ctx.translate(0,base);ctx.transform(1,0,cl((960-x)/420,-1.6,1.6)*(h>0?1:0),-mix(1.25,.45,h),0,0);ctx.translate(0,-base);ctx.globalAlpha=lit;if(t>=DAY[0][0])L.sun.draw(t,{...Q,col:'#125C3C'});ctx.restore();
- L.sun.draw(t,{...Q,caret:1,col:cm('#9FC7B4',C,lit),ent:(m,G)=>{m.sy=back(0,.3,G.age,2.5);m.y+=(1-m.sy)*-.0;m.a=lin(0,.05,G.age)}})}
+ L.sun.draw(t,{...Q,caret:1,col:cm('#9FC7B4',C,lit)})}
 
 // 9. a whole recipe; the circle is the ball that bounces along it
 const PX=120,PS=89,PY=i=>222+i*172,PCOL=n=>/cup/.test(n)?RED:/tsp|tbsp/.test(n)?'#2747FF':/stick/.test(n)?'#F29A00':/flame|thermo/.test(n)?HOT:/clock|hours/.test(n)?'#0E5A44':'#3B3FA8';
@@ -82,7 +83,7 @@ const LB=HOP[HOP.length-1];
 function moon(t){bg(NAVY);const g=io(37.9,38.75,t),X=mix(LB.x,960,g),Y=mix(LB.y,395,g)-Math.sin(g*Math.PI)*120,R=mix(24,290,g),c=io(38.6,40.1,t);
  for(let i=0;i<90;i++){const x=rnd(i)*W,y=rnd(i+99)*H,k=back(38.3+rnd(i+7)*1.4,38.7+rnd(i+7)*1.4,t,2);if(Math.hypot(x-960,y-395)<330||(y>700&&y<990&&x>200&&x<1720))continue;disc(x,y,(2+4*rnd(i+50))*k*(.75+.25*Math.sin(t*3+i)),'#FFE9B0')}
  iris(X,Y,R,()=>{bg(cm(HOT,'#FFE9A8',g));disc(X-70,Y+90,44,'#F4D584');disc(X+20,Y+190,26,'#F4D584');disc(X-150,Y-40,24,'#F4D584');if(c>0&&t<41.3)disc(X+mix(2.15,.52,c)*R,Y-mix(.3,.2,c)*R,R*1.02,NAVY)});
- L.moon.draw(t,{x:960,y:935,s:232,al:.5,col:'#FFF3D0',pcol:'#FFE08A',ent:(m,G)=>{const k=out(0,.9,G.age);m.a=k;m.y+=(1-k)*70},map:(m,G)=>{m.y+=Math.sin(t*1.6+G.x)*5}})}
+ L.moon.draw(t,{x:960,y:935,s:232,al:.5,col:'#FFF3D0',pcol:'#FFE08A'})}
 
 // 11. the circle is the dot on the i
 function title(t){bg(YEL);const s=350,y=590,F0=LN.mise.runs['Mise Sans'],F={w:F0.w,g:F0.g.map(g=>g[0]==='i'?['idotless',...g.slice(1)]:g)},x0=960-F.w*s/2;F.g.forEach(([g,c,x,p,w],i)=>{const a=t-41.45-i*.045,k=back(0,.5,a,1.5);if(a>0)put(g,{x:x0+x*s,y:y+(1-k)*300,r:(1-k)*.12,z:1,a:lin(0,.12,a)},s,w,K)});

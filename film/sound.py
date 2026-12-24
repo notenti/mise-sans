@@ -39,7 +39,9 @@ def chord(ns,t,g=.1):
     for i,n in enumerate(ns):add(key(n),t+i*.045,g,(-.5+i/len(ns)),.5)
 
 for t,k in m['keys']:
-    if t<31.5 or t>38.2:add(tick(rng.uniform(.85,1.15)*(1 if k!='b' else .8)),t,.15 if k!='b' else .1,rng.uniform(-.25,.25),.12)
+    if 31.5<t<38.2:continue
+    v,g={'k':(rng.uniform(.88,1.14),rng.uniform(.11,.17)),' ':(.62,.19),'b':(.78,.13),'a':(1.3,.07)}[k];p=rng.uniform(-.25,.25)
+    add(tick(v),t,g,p,.12);add(tick(v*1.25),t+rng.uniform(.045,.07),g*.3,p,.1)   # down, and the softer way up
 B=.5
 def tock(v):
     t=np.arange(int(.09*R))/R;return np.sin(2*np.pi*1150*v*t)*np.exp(-t*75)+.5*np.sin(2*np.pi*2900*v*t)*np.exp(-t*150)
@@ -55,7 +57,7 @@ hat=filt(noise(.05,90),'high',7000);clap=filt(noise(.16,30),'band',[900,3200])
 # 1 salt: every grain
 x=np.zeros(int(3*R))
 for i in range(900):
-    a=int((1.55+1.25*(i/900)**.8+rng.uniform(0,.12) if i>13 else .95+i*.05)*R)
+    a=int((M['pinch']+.45+.95*(i/900)**.8+rng.uniform(0,.1) if i>13 else 1.0+i*.05)*R)
     if a<len(x)-200:x[a:a+200]+=rng.standard_normal(200)*np.exp(-np.arange(200)/rng.uniform(8,30))*rng.uniform(.3,1)
 add(filt(x,'high',3500),0,.075,0,.15);chord([65,72,77],M['pinch'],.07);add(whoosh(.7,300,2600,.8),2.55,.13,0,.3)
 # 2 cups: one note, then three
@@ -63,19 +65,19 @@ chord([53,60,65,69,72],3,.085);add(whoosh(.9,200,1100,.5),M['one']-.2,.16,.3,.3)
 for i,n in enumerate((69,72,77)):add(pluck(n),M['three']+i*.11,.2,-.3+.3*i,.4);add(whoosh(.5,220,1300,.4),M['three']-.1+i*.11,.09,-.4+.4*i,.3)
 for _ in range(14):add(blip(rng.uniform(300,900)),rng.uniform(3.6,5.6),rng.uniform(.01,.035),rng.uniform(-.6,.8),.4)
 # 3 pan: a plop, then the sizzle grows with the puddle
-t=np.arange(int(.3*R))/R;add(np.sin(2*np.pi*np.cumsum(170*np.exp(-t*9)+60)/R)*np.exp(-t*13),6.93,.42,0,.15);add(clap,6.95,.12,0,.2)
-n=int(2.9*R);e=np.interp(np.arange(n)/R,[0,.15,1.6,2.5,2.9],[0,.35,1,.8,0]);z=filt(rng.standard_normal(n),'high',5200)*e*.35
+t=np.arange(int(.3*R))/R;add(np.sin(2*np.pi*np.cumsum(170*np.exp(-t*9)+60)/R)*np.exp(-t*13),M['stick']+.35,.42,0,.15);add(clap,M['stick']+.37,.12,0,.2)
+n=int(2.0*R);e=np.interp(np.arange(n)/R,[0,.15,1.3,1.75,2.0],[0,.35,1,.8,0]);z=filt(rng.standard_normal(n),'high',5200)*e*.35
 for q in rng.integers(0,n-400,420):z[q:q+300]+=rng.standard_normal(300)*np.exp(-np.arange(300)/rng.uniform(8,40))*rng.uniform(.2,1.1)*e[q]
-add(filt(z,'high',1800),6.95,.085,.05,.12);chord([62,65,69,76],6,.08);chord([60,64,69,72],7.5,.07)
+add(filt(z,'high',1800),M['stick']+.37,.085,.05,.12);chord([62,65,69,76],6,.08);chord([60,64,69,72],7.5,.07)
 # 4 burner
 add(whoosh(.6,120,700,.7),9.2,.22,0,.3);chord([50,57,62,65],9.75,.08);add(whoosh(1.0,120,600,.3),M['low'],.1,0,.3)
 for i,q in enumerate((57,62,65,69,74,77)):add(key(q),M['high']+i*.06,.085,-.5+.2*i,.5)
 n=int(1.6*R);e=np.interp(np.arange(n)/R,[0,.25,1.2,1.6],[0,1,.8,0]);add(filt(rng.standard_normal(n),'low',420)*e*(1+.35*np.sin(np.arange(n)/R*70)),M['high'],.2,0,.2);add(whoosh(.9,200,2600,.35),M['high']-.05,.2,0,.3)
 padat([38,50,57,62],M['high'],1.0,.024,cut=1500,a=.2,r=.4)
 # 5 mixer: the motor
-n=int(3*R);x=np.arange(n)/R+12.55;f=np.interp(x,[12.5,12.9,M['fast']-.05,M['fast']+.45,15.2,15.6],[40,98,98,220,226,90]);p=np.cumsum(f)/R*2*np.pi;g=np.interp(x,[12.55,12.8,M['fast'],M['fast']+.4,15.25,15.55],[0,.6,.6,1,1,0])
+n=int(3*R);x=np.arange(n)/R+12.55;f=np.interp(x,[12.5,12.9,M['fast']-.05,M['fast']+.4,15.2,15.6],[40,98,98,220,226,90]);p=np.cumsum(f)/R*2*np.pi;g=np.interp(x,[12.55,12.8,M['fast'],M['fast']+.35,15.25,15.55],[0,.6,.6,1,1,0])
 y=sum(np.sin(h*p)/h for h in range(1,9))*(1+.3*np.sin(p/9));add(filt(y*g,'low',1500),12.55,.06,.2,.12);chord([58,65,70,74],12.5,.08);chord([60,67,72,76,79],M['fast'],.085)
-for i in range(16):add(blip(rng.uniform(500,1500),.09),M['fast']+.25+rng.uniform(0,1.2),.035,rng.uniform(-.9,.9),.3)
+for i in range(16):add(blip(rng.uniform(500,1500),.09),M['fast']+.25+rng.uniform(0,.7),.035,rng.uniform(-.9,.9),.3)
 # 6 into the oven
 add(whoosh(.75,250,3600,.9),17.55,.24,0,.3)
 # 7 the mercury climbs as the picture does

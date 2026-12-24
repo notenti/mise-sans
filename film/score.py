@@ -22,42 +22,45 @@ def run(s,pre=''):
     c=[0]*(len(s)+1);last=c[-1]=x/U
     for i in range(len(s)-1,-1,-1):last=first.get(i,last);c[i]=last
     return {'g':out,'c':[round(v,4) for v in c],'w':round(x/U,4)}
+FAST={'th','he','in','er','re','es','ou','st','te','ea','ee','on','at','nu'}
 class Typed:
-    def __init__(s,name,pre=''):s.n=name;s.pre=pre;s.L='';s.car=0;s.ev=[];s.runs={};LN[name]=s
+    """One line in an editor. d is the typist's average gap between keys; the real gaps wander the way a person's do."""
+    def __init__(s,name,at,d=.08,pre=''):s.n=name;s.pre=pre;s.d=d;s.L='';s.car=0;s.sel=-1;s.ev=[];s.runs={};LN[name]=s;s.t=at-.45;s.put();s.t=at
     def put(s,k=None):
-        s.ev.append([round(s.t,3),s.L,s.car]);s.runs.setdefault(s.L,run(s.L,s.pre))
+        s.ev.append([round(s.t,3),s.L,s.car,s.sel]);s.runs.setdefault(s.L,run(s.L,s.pre))
         if k:keys.append([round(s.t,3),k])
-    def to(s,x):s.t=x if not hasattr(s,'t') else max(s.t,x);return s
-    def typ(s,x,d=.055):
-        for c in x:s.L=s.L[:s.car]+c+s.L[s.car:];s.car+=1;s.put('k');s.t+=d*random.uniform(.8,1.2)
+    def to(s,x):assert x>=s.t-.03,(s.n,x,s.t);s.t=x;return s
+    def wait(s,x):s.t+=x;return s
+    def typ(s,x,k=1):
+        for i,c in enumerate(x):
+            if s.sel>=0:a,b=sorted((s.sel,s.car));s.L=s.L[:a]+s.L[b:];s.car=a;s.sel=-1
+            s.L=s.L[:s.car]+c+s.L[s.car:];s.car+=1;s.put(' ' if c==' ' else 'k');n=x[i+1:i+2]
+            g=s.d*k*random.lognormvariate(0,.24)*(.72 if c+n in FAST else .8 if c==n else 1.45 if n in '0123456789°' and n else 1.25 if c==' ' else .9 if n==' ' else 1.02)
+            s.t+=max(.035,g)
         return s
-    def word(s,x,k='w'):s.L=s.L[:s.car]+x+s.L[s.car:];s.car+=len(x);s.put(k);return s
-    def back(s,n,d=.045):
-        for _ in range(n):s.L=s.L[:s.car-1]+s.L[s.car:];s.car-=1;s.put('b');s.t+=d
+    def back(s,n,d=.085):
+        for _ in range(n):s.L=s.L[:s.car-1]+s.L[s.car:];s.car-=1;s.put('b');s.t+=d*random.uniform(.85,1.15)
         return s
-    def at(s,c):s.car=c;s.put();return s
-    def mark(s,n):M[n]=round(s.t,3);return s
+    def wordback(s):                                     # option and delete: a word at a time
+        a=s.L[:s.car].rstrip();a=a.rfind(' ')+1;s.L=s.L[:a]+s.L[s.car:];s.car=a;s.put('b');s.t+=.13;return s
+    def hop(s,c,d=.13,sel=False):                        # an arrow key; with shift it selects
+        if sel and s.sel<0:s.sel=s.car
+        if not sel:s.sel=-1
+        s.car=c;s.put('a');s.t+=d*random.uniform(.9,1.1);return s
+    def mark(s,n):M[n]=round(s.ev[-1][0],3);return s
 # scene starts sit on a 120 bpm grid
 S=dict(salt=0,cups=3,pan=6,fire=9.5,mix=12.5,oven=18,clock=20.5,sun=27.5,page=31.5,moon=38,title=41.25,fin=45.25);M.update(S)
-a=Typed('salt').to(.35).typ('Just a pinc',.06).typ('h').mark('pinch').typ('.')
-a=Typed('cups').to(3.2).typ('Add 1 cup').mark('one').to(4.35).at(5).back(1).typ('3',.08).at(9).typ('s').mark('three')
-a=Typed('pan')
-for i,w in enumerate(['Melt ','1 stick ','of ','butter ','in ','a ','wide ','pan.']):a.to(6.25+[0,.25,.5,.75,1.25,1.5,1.75,2.][i]).word(w)
-M['stick']=6.5
-a=Typed('fire','Cook over ').to(9.75).typ('low heat',.05).mark('lowd').to(10.75).at(3).back(3).typ('high',.05).mark('high')
-M['low']=9.9
-a=Typed('mix').to(12.75).typ('Beat on low speed',.04).to(13.8).at(11).back(3,.04).typ('high',.045).mark('fast')
-a=Typed('oven').to(18.2).typ('Bake at 350',.05).mark('bake').typ('°F.',.05)
-a=Typed('clock').to(20.75).typ('for 10 minutes',.055).mark('m10')
-for n,x in (('15',22.),('20',22.75),('45',23.5)):
-    a.to(x).at(6)
-    if n=='15':a.back(1).typ('5',.05)
-    else:a.back(2).typ(n,.05)
-    a.mark('m'+n)
-a.to(24.75).at(14).back(10,.022).typ('4 hours',.05).mark('hours')
-a=Typed('sun').to(27.75).typ('Let it rest for 3 days.',.05).mark('days')
-a=Typed('moon').to(38.55).typ('Overnight',.09).mark('night').typ('.')
-for n,s in(('mise','Mise Sans'),('mise1','Mıse Sans'),('tag','A font that reads recipes.')):x=Typed(n);x.t=0;x.word(s,None)
+Typed('salt',.3,.088).typ('Just a pinch').mark('pinch').typ('.')
+a=Typed('cups',3.12,.072).typ('Add 1 cup').mark('one');a.to(max(4.2,a.t+.25)).hop(6,.12).hop(5,.11).hop(4,.17,True).typ('3').mark('three').hop(9,.12).typ('s')
+Typed('pan',6.2,.064).typ('Melt one stick').mark('stick').typ(' of butter in a wide pan.')
+a=Typed('fire',9.72,.085,'Cook over ').typ('low').mark('low').typ(' heat').mark('lowd').to(10.8).hop(4).hop(3).hop(0,.2,True).typ('high').mark('high')
+a=Typed('mix',12.72,.075).typ('Beat on low').to(13.85).back(3,.08).wait(.05).typ('high').mark('fast').typ(' speed')
+Typed('oven',18.15,.072).typ('Bake at 350').mark('bake').typ('°F.')
+a=Typed('clock',20.72,.072).typ('for 10 minutes').mark('m10').to(22.2).hop(7).hop(6).back(1).typ('5').mark('m15')
+a.to(22.92).hop(5,.09,True).hop(4,.17,True).typ('20').mark('m20').to(23.67).hop(5,.09,True).hop(4,.17,True).typ('45').mark('m45').to(24.7).hop(14,.16).wordback().wordback().wait(.04).typ('4 hours').mark('hours')
+Typed('sun',27.65,.072).typ('Let it rest for 3 days.').mark('days')
+Typed('moon',38.45,.1).typ('Ovre',.9).wait(.2).back(2,.12).wait(.05).typ('ernight').mark('night').typ('.')
+for n,s in(('mise','Mise Sans'),('mise1','Mıse Sans'),('tag','A font that reads recipes.')):x=Typed(n,0);x.L=s;x.car=len(s);x.put()
 # the page: read line by line, the way a browser hands lines to a font. | marks where the ball lands, one eighth note each
 PAGE=['Whisk |3 cups |flour, |2 tbsp |sugar','and |1 tsp |salt. |Melt in |1 stick |of butter','over |low heat. |Stir, |pour and','bake at |350°F |for |45 minutes.','Rest for |1 hour, |then chill |overnight.']
 t=S['page']+.5;pg=[]
@@ -68,12 +71,14 @@ for l in PAGE:
 M['ballend']=round(t-.25,3)
 for ch in 'iı':
     n=NAMES[int(shape(ch)[0][0][0][3:])];b=BoundsPen(GS);GS[ORDER[NAMES.index(n)]].draw(b);box['i' if ch=='i' else 'j']=[v/U for v in b.bounds]
-print(M,box['i'],box['j'],LN['mise1'].runs['Mıse Sans']['g'][:3])
+print(M,box['i'],box['j'],'')
 for n,l in LN.items():
     p=None
-    for tt,s,_ in l.ev:
+    for tt,s,*_ in l.ev:
         q=[g[0] for g in l.runs[s]['g'] if g[3]]
         if q!=p:print(n,tt,repr(s),q,l.runs[s]['w'])
         p=q
 json.dump({'M':M,'keys':sorted(keys)},open('meta.json','w'))
 open('score.js','w').write('const LN='+json.dumps({n:{'ev':l.ev,'runs':l.runs} for n,l in LN.items()})+',PAGE='+json.dumps(pg)+',PATHS='+json.dumps(paths)+',BOX='+json.dumps(box)+',M='+json.dumps(M)+',U='+str(U))
+
+for n,l in LN.items():print(n,l.ev[min(1,len(l.ev)-1)][0],l.ev[-1][0],repr(l.ev[-1][1]))
