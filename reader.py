@@ -34,9 +34,14 @@ def code(T, w):
 def load(path):
     z = np.load(path); T = {k: z[k] for k in z.files}; T['index'] = {w: i for i, w in enumerate(T['words'].tolist())}; return T
 
+def pending(t):
+    """One or two letters at the very end, after another word: someone is still typing ("low h"), so the network doesn't see them yet. After a number they count ("2 c")."""
+    return re.search(r"[a-z'] [a-z']{1,2}$", ''.join(map(norm, t))) is not None
+
 def run(T, t):
     """The same tables in plain Python: [(start, end, class)] for each word. Classes: amount, minutes, heat, size, cue, hours, other time, machine setting ("on medium speed", "high pressure"), the temperature food reaches = 1..9"""
     k = tokens(t); f = 0; e = []
+    if pending(t): k.pop()
     for w, _, _ in k:
         c = code(T, w); f = int(T['fw'][f, c]); e.append(int(T['sym'][f, c]))
     b = 0; out = []
@@ -100,7 +105,8 @@ def lookups(T, chars, plain, twin, gid, first):
     lcls = {g: let(chars[g]) or 27 for g in LET}
     # 1 a blank behind every word, number and mark; then its code
     addZ = add(2, [multiple({g: [g, 'blank1'] for g in LET + DIG})])
-    add(6, [s for X in (LET, DIG) for s in (chain3([], [X], [X], []), chain3([], [X], [], [rec(0, addZ)]))], run=True)
+    half = [chain3([], [LET], [list(chars)], [rec(0, addZ)]), chain3([SPACE, ['blank1'], LET], [LET], [], []), chain3([LET, SPACE, ['blank1'], LET], [LET], [], [])]      # see pending()
+    add(6, [s for X in (LET, DIG) for s in (chain3([], [X], [X], []), *(half if X is LET else []), chain3([], [X], [], [rec(0, addZ)]))], run=True)
     put = {c: add(1, [single({'blank1': f'w{c}'})]) for c in codes(T)}
     add(2, [multiple({g: [g, f'w{code(T, chars[g])}'] for g in PUN})], run=True)
     by = {}
