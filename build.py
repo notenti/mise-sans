@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BASES = {'allo': ('sources/allo/AlloVariable.woff2', 'Mise Sans', 'MiseSans', 'Based on Allo by Josh Puckett and Inter by The Inter Project Authors.'),
          'geist': ('sources/geist/Geist-Variable.ttf', 'Mise Sans Geist', 'MiseSansGeist', 'Based on Geist by Vercel, in collaboration with basement.studio.')}
 base = sys.argv[1]; src, FAMILY, FILE, CREDIT = BASES[base]; src = os.path.join(HERE, src); npz = os.path.join(HERE, 'reader.npz')
-out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'fonts', base); os.makedirs(out, exist_ok=True); VERSION = '0.17'
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'fonts', base); os.makedirs(out, exist_ok=True); VERSION = '0.18'
 OPSZ, BOLD = 16, 600
 DIG = 'zero one two three four five six seven eight nine'.split()
 LOW = [chr(c) for c in range(97, 123)]

@@ -52,6 +52,8 @@ def run(s):
     if s in runs:return
     if not s:runs[s]={'g':[],'c':[0]};return
     r,x=shape(s);out=[]
+    if s[0] in 'lmh':                                    # the second half of "Cook over / low heat" is read with the first, as one sentence
+        p='Cook over ';q,X=shape(p+s);x0=min(v[2] for v in q if v[1]>=len(p));r=[(g,c-len(p),v-x0,w) for g,c,v,w in q if c>=len(p)];x=X-x0
     for g,cl,gx,adv in r:
         i=int(g[3:]) if g.startswith('gid') else font.get_nominal_glyph(0) or 0
         n=NAMES[i]

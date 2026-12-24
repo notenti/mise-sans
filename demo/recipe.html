@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Overnight cinnamon rolls, set in Mise Sans</title>
+<style>
+@font-face{font-family:'Mise Sans';src:url(../fonts/allo/MiseSans-Regular.woff2) format('woff2')}
+@font-face{font-family:'Mise Sans';font-weight:600;src:url(../fonts/allo/MiseSans-SemiBold.woff2) format('woff2')}
+body{margin:0;background:#FFF4DC;color:#17130E;font:20px/1.55 'Mise Sans',sans-serif;font-feature-settings:'ss01','ss02'}
+main{max-width:1040px;margin:0 auto;padding:72px 60px 80px}
+h1{font-size:76px;line-height:1;letter-spacing:-.02em;font-weight:400;margin:0 0 18px}
+h1,h2,b{font-feature-settings:normal;font-variant-ligatures:no-contextual}
+.by{margin:0 0 44px;font-size:22px}
+.cols{display:grid;grid-template-columns:350px 1fr;gap:64px}
+h2{font-size:20px;font-weight:600;margin:0 0 10px}ul+h2{margin-top:28px}
+ul,ol{list-style:none;margin:0;padding:0}ul li{padding:5px 0}
+ol{counter-reset:s}ol li{counter-increment:s;position:relative;padding:0 0 18px 40px}ol li::before{content:counter(s);position:absolute;left:0;color:#D9210F;font-feature-settings:normal;font-variant-ligatures:no-contextual}
+@media(max-width:800px){main{padding:40px 22px}h1{font-size:48px}.cols{grid-template-columns:1fr;gap:36px}}
+</style>
+<main>
+<h1>Overnight cinnamon rolls</h1>
+<p class="by">Makes 12 rolls. Start the night before.</p>
+<div class="cols"><section>
+<h2>Dough</h2>
+<ul><li>1 cup whole milk</li><li>2 1/4 tsp active dry yeast</li><li>1/3 cup sugar</li><li>2 large eggs</li><li>1/2 cup soft butter</li><li>4 cups flour</li><li>1 tsp salt</li></ul>
+<h2>Filling</h2>
+<ul><li>1/3 cup soft butter</li><li>1 cup brown sugar</li><li>2 tbsp cinnamon</li></ul>
+<h2>Frosting</h2>
+<ul><li>4 tbsp butter</li><li>4 oz cream cheese</li><li>1 1/2 cups powdered sugar</li><li>1 tsp vanilla</li></ul>
+</section><section>
+<h2>Steps</h2>
+<ol>
+<li>Warm the milk over low heat to 110°F. Stir in the yeast and 1 tsp of the sugar and let it stand for 10 minutes, until foamy.</li>
+<li>Add the rest of the sugar, the eggs, butter, flour and salt. Knead for 8 minutes, until smooth.</li>
+<li>Cover the bowl and let the dough rise for 2 hours, until doubled.</li>
+<li>Roll the dough into a big rectangle. Spread it with the soft butter, then scatter over the brown sugar and cinnamon.</li>
+<li>Roll it up from the long side, cut it into 12 pieces and set them in a buttered 9x13-inch pan.</li>
+<li>Cover the pan and refrigerate overnight.</li>
+<li>In the morning, leave the pan on the counter for 1 hour. Heat the oven to 350°F.</li>
+<li>Bake for 25-30 minutes, until golden and 190°F in the middle.</li>
+<li>For the frosting, melt the butter over medium heat for 5 minutes, until it browns. Cool for 15 minutes.</li>
+<li>Beat in the cream cheese, powdered sugar and vanilla. Spread it over the warm rolls.</li>
+</ol></section></div></main>
+<script>
+// Browsers shape each printed line alone, so keep a number and its unit on one line.
+const w=document.createTreeWalker(document.querySelector('.cols'),4);for(let n;n=w.nextNode();)n.data=n.data.replace(/(\d) (?=\d\/\d|cups?\b|tsp|tbsp|oz|minutes|hours?\b)/g,'$1\u00a0').replace(/(\d)-(?=\d)/g,'$1\u2011').replace(/(low|medium|high) heat/g,'$1\u00a0heat');
+</script></html>

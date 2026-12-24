@@ -13,6 +13,12 @@ It comes on two sets of letters, with the same network and the same glyphs:
 | Mise Sans, based on [Allo](https://joshpuckett.me) | `fonts/allo` | 197 KB |
 | Mise Sans Geist, based on [Geist](https://github.com/vercel/geist-font) | `fonts/geist` | 182 KB |
 
+## A recipe set in it
+
+[![Overnight cinnamon rolls, set in Mise Sans. Cups, spoons, clocks, flames, thermometers and a moon stand in front of the bold amounts, times and temperatures.](demo/recipe.png)](demo/recipe.html)
+
+The page is [demo/recipe.html](demo/recipe.html). Its text is plain: nobody marked what should be bold or where a glyph goes.
+
 ## Use it
 
 ```css
@@ -46,7 +52,7 @@ python3 tests/table_test.py fonts/allo/MiseSans-Regular.ttf
 python3 tests/typing_test.py fonts/allo/MiseSans-Regular.ttf
 ```
 
-Version 0.17 scores the same on both sets of letters:
+Version 0.18 scores the same on both sets of letters:
 
 | Test | Right |
 | --- | ---: |
@@ -54,7 +60,7 @@ Version 0.17 scores the same on both sets of letters:
 | Lines where nothing should | 525 of 568 |
 | Spellings in the terms table (111 terms) | 638 of 667 |
 
-Typed key by key, a glyph changes its mind 0.51 times a line. Pages have been looked at in Chromium only.
+Typed key by key, a glyph changes its mind 0.48 times a line. Pages have been looked at in Chromium only.
 
 `tests/terms.py` is the specification: every term, its spellings and its glyph. Never train on `tests/lines.json` or on the sentences in `terms.py`. If the wrong thing is bold, add training examples. Do not add word lists or matching rules to the font.
 

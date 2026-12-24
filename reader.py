@@ -34,14 +34,16 @@ def code(T, w):
 def load(path):
     z = np.load(path); T = {k: z[k] for k in z.files}; T['index'] = {w: i for i, w in enumerate(T['words'].tolist())}; return T
 
-def pending(t):
-    """One or two letters at the very end, after another word: someone is still typing ("low h"), so the network doesn't see them yet. After a number they count ("2 c")."""
-    return re.search(r"[a-z'] [a-z']{1,2}$", ''.join(map(norm, t))) is not None
+def pending(T, t):
+    """Someone is still typing the last word, so the network doesn't see it yet: one or two letters after another word ("low h"; after a number they count, "2 c"),
+    or, however long, letters that are not a word the network knows ("350 peop")."""
+    m = re.search(r"[a-z']+$", ''.join(map(norm, t)))
+    return bool(m) and (m[0] not in T['index'] or re.search(r"[a-z'] [a-z']{1,2}$", ''.join(map(norm, t))) is not None)
 
 def run(T, t):
     """The same tables in plain Python: [(start, end, class)] for each word. Classes: amount, minutes, heat, size, cue, hours, other time, machine setting ("on medium speed", "high pressure"), the temperature food reaches = 1..9"""
     k = tokens(t); f = 0; e = []
-    if pending(t): k.pop()
+    if pending(T, t): k.pop()
     for w, _, _ in k:
         c = code(T, w); f = int(T['fw'][f, c]); e.append(int(T['sym'][f, c]))
     b = 0; out = []
@@ -75,16 +77,16 @@ def lookups(T, chars, plain, twin, gid, first):
         s = ot.SingleSubst(); s.mapping = dict(m); return s
     def rec(seq, i):
         r = ot.SubstLookupRecord(); r.SequenceIndex = seq; r.LookupListIndex = i; return r
-    def chain2(cv, sets_, back=None, inp=None):          # sets_: input class of the first glyph -> [(backtrack, rest of input, records)]
+    def chain2(cv, sets_, back=None, inp=None, ahead=()):          # ahead: glyphs, one of which has to follow. sets_: input class of the first glyph -> [(backtrack, rest of input, records)]
         s = ot.ChainContextSubst(); s.Format = 2; s.Coverage = cov(cv)
-        s.BacktrackClassDef = cdef(back or {}, ot.BacktrackClassDef); s.InputClassDef = cdef(inp or {}, ot.InputClassDef); s.LookAheadClassDef = cdef({}, ot.LookAheadClassDef)
+        s.BacktrackClassDef = cdef(back or {}, ot.BacktrackClassDef); s.InputClassDef = cdef(inp or {}, ot.InputClassDef); s.LookAheadClassDef = cdef({g: 1 for g in ahead}, ot.LookAheadClassDef)
         s.ChainSubClassSet = []
         for k in range(max(sets_) + 1):
             if k not in sets_: s.ChainSubClassSet.append(None); continue
             cs = ot.ChainSubClassSet(); cs.ChainSubClassRule = []
             for bt, ip, recs in sets_[k]:
                 r = ot.ChainSubClassRule(); r.Backtrack = bt; r.BacktrackGlyphCount = len(bt); r.Input = ip; r.InputGlyphCount = len(ip) + 1
-                r.LookAhead = []; r.LookAheadGlyphCount = 0; r.SubstLookupRecord = recs; r.SubstCount = len(recs); cs.ChainSubClassRule.append(r)
+                r.LookAhead = [1] if ahead else []; r.LookAheadGlyphCount = len(r.LookAhead); r.SubstLookupRecord = recs; r.SubstCount = len(recs); cs.ChainSubClassRule.append(r)
             cs.ChainSubClassRuleCount = len(cs.ChainSubClassRule); s.ChainSubClassSet.append(cs)
         s.ChainSubClassSetCount = len(s.ChainSubClassSet); return s
     def chain3(back, inp, look, recs):
@@ -122,7 +124,7 @@ def lookups(T, chars, plain, twin, gid, first):
     sfx = T['suffix'].reshape(27, 27); rules = {}
     for y in range(27):                                  # unknown words: last two letters
         rules[y or 27] = [([x or 27], [28], [rec(1, put[int(sfx[x, y])])]) for x in range(27)] + [([], [28], [rec(1, put[int(sfx[0, y])])])]
-    add(6, [chain2(LET, rules, back=lcls, inp=inp)], run=True)
+    add(6, [chain2(LET, rules, back=lcls, inp=inp, ahead=chars)], run=True)      # not at the very end: see pending()
     # 2 forward
     W, F = codes(T), range(len(T['fw'])); add(2, [multiple({f'w{c}': [f'w{c}', 'blank2'] for c in W})], run=True)
     putf = {t: add(1, [single({'blank2': f'f{t}'})]) for t in F}; subs = []; same = {}

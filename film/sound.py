@@ -59,6 +59,15 @@ for k,o,d,lo,hi,g,p in(('tbsp',-.1,.7,250,900,.06,.3),('cups',-.3,2.6,140,1500,.
     add(whoosh(d,lo,hi,p),M[k]+o,g,-.2,.3);add(whoosh(d,lo,hi*1.2,p),M[k]+o,g*.8,.4,.3)
 for k in range(46):
     a,b=[(M['tbsp'],3),(M['cups']+.3,4.2),(M['low'],4.6)][k%3];add(blip(rng.uniform(260,900)),a+rng.uniform(0,b),rng.uniform(.012,.04),rng.uniform(-.8,.8),.4)
+# three cups, three pours; the clock's five-minute ticks; the page catching fire
+for i,n in enumerate((65,69,72)):add(key(n,1.6),M['cups']-.12+i*.3,.12,-.5+.5*i,.4);add(whoosh(.7,220,1300,.35),M['cups']-.15+i*.3,.11,-.6+.6*i,.3)
+def tock(v):
+    t=np.arange(int(.09*R))/R;return np.sin(2*np.pi*1150*v*t)*np.exp(-t*75)+.5*np.sin(2*np.pi*2900*v*t)*np.exp(-t*150)
+for at,gap,c in((M['ten']-.6,.24,2),(M['twenty']-.1,.24,2),(M['forty']-.1,.15,5)):
+    for i in range(c):add(tock(1 if i%2 else .84),at+i*gap,.13,.2*(-1)**i,.35)
+n=int(2.2*R);c=np.zeros(n);k=rng.integers(0,n-400,170);k=k[rng.random(170)<np.interp(k/n,[0,.3,.75,1],[.3,1,.8,.05])]
+for q in k:c[q:q+300]+=rng.standard_normal(300)*np.exp(-np.arange(300)/rng.uniform(12,60))*rng.uniform(.2,1)
+add(filt(c,'high',900),M['hours']+.1,.13,.1,.12);add(whoosh(2.1,90,520,.6),M['hours']+.05,.24,0,.25)
 # pulse from the pour until time runs out
 t=np.arange(int(.35*R))/R;kick=np.sin(2*np.pi*np.cumsum(46+75*np.exp(-t*38))/R)*np.exp(-t*11);hat=filt(rng.standard_normal(int(.05*R)),'high',7000)*np.exp(-np.arange(int(.05*R))/R*90)
 q=M['cups']
