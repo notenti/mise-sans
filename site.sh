@@ -2,6 +2,7 @@
 # Collects the page, the web fonts and the download into one folder: ./site.sh <folder>
 set -e; out=$(realpath -m "$1"); cd "$(dirname "$0")"; mkdir -p "$out/fonts/allo"
 cp index.html icon.svg card.png "$out/"; cp fonts/allo/*.woff2 "$out/fonts/allo/"
+echo "/film.mp4 / 302" > "$out/_redirects"  # Pages keeps serving a removed file for days, so send its address to the page
 python3 - "$out/MiseSans.zip" <<'P'
 import sys,glob,zipfile
 with zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED) as z:
