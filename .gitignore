@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 film/fr/
 film/st/
-film/meta.json
 film/sound.wav
-film/one-egg.mp4
+film/film.mp4
+film/node_modules/
+film/package-lock.json
