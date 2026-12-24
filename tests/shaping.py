@@ -10,7 +10,7 @@ def init(font):
 
 def look(t):
     """-> [1 for each bold letter], [(position, picture)]"""
-    b = hb.Buffer(); b.add_str(t); b.guess_segment_properties(); hb.shape(f, b, {'calt': 1, 'ss01': 1, 'ss02': 1})
+    b = hb.Buffer(); b.add_str(t); b.guess_segment_properties(); hb.shape(f, b)
     bold, pics = [0] * len(t), []
     for g in b.glyph_infos:
         n = ORDER[g.codepoint]

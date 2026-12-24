@@ -6,9 +6,10 @@ text underneath stays plain ("1/2 cup", "350°F"). Needs fonttools, brotli, nump
         or sizes, which turn semibold.
         There are no matching rules: "350°F", "2 cups" and "the remaining" are all its own finds.
         Also ordinary number setting, which highlights nothing: 1/2, 2-3 and 9x13 as fractions, dash and times sign
+  The pictures below are part of calt too, so they are on by default. ss01 and ss02 stay for pages that already ask for them.
   ss01  pictures in front of the times and heat the network found; the digits only say how full to draw the clock
   ss02  (with ss01) cups and spoons that count and fill, and long waits: a moon for overnight, a calendar for days
-  ss03  (with ss01) half and what is left
+  ss03  half and what is left
 """
 import math, re, sys
 from fontTools.ttLib import TTFont, newTable
@@ -28,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BASES = {'allo': ('sources/allo/AlloVariable.woff2', 'Mise Sans', 'MiseSans', 'Based on Allo by Josh Puckett and Inter by The Inter Project Authors.'),
          'geist': ('sources/geist/Geist-Variable.ttf', 'Mise Sans Geist', 'MiseSansGeist', 'Based on Geist by Vercel, in collaboration with basement.studio.')}
 base = sys.argv[1]; src, FAMILY, FILE, CREDIT = BASES[base]; src = os.path.join(HERE, src); npz = os.path.join(HERE, 'reader.npz')
-out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'fonts', base); os.makedirs(out, exist_ok=True); VERSION = '0.18'
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'fonts', base); os.makedirs(out, exist_ok=True); VERSION = '0.19'
 OPSZ, BOLD = 16, 600
 DIG = 'zero one two three four five six seven eight nine'.split()
 LOW = [chr(c) for c in range(97, 123)]
@@ -507,7 +508,7 @@ fea.append('\n'.join(f'lookup dl{n} {{ ' + ' '.join(f'sub {g}.m by dial{n} gapaf
 g_ = lambda w: ' '.join(f'[{c}.m {c.upper()}.m]' if c.isalpha() else gaps('m') if c == ' ' else f'[{hyph}.m space.m {nb}.m]' for c in w); dm = cls(d + '.m' for d in DIG); pc = cmap[0x25] + '.m'
 dl = lambda w, n, more='': f"  sub {g_(w[0])}' lookup dl{n} {g_(w[1:])}{more};"
 fea.append('lookup dials {\n' + f"  ignore sub {cls(c + '.m' for c in LOW + UP)} {cls(c + '.m' for c in 'lmhfsLMHS')}'; ignore sub {hyph}.m {cls(c + '.m' for c in 'lmhLMH')}'; ignore sub r.f [space {nb} space.f {nb}.f] [o o.f o.m] [n n.f n.m] [space {nb} space.f {nb}.f space.m {nb}.m] h.m'; ignore sub {dm} {dm}'; ignore sub m.m {gaps('m')} [l.m h.m]';\n"
-    + '\n'.join([dl('medium-low', 2), dl('medium-high', 4), dl('medium', 3), dl('low', 1), dl('high', 5), dl('full power', 5), dl('half power', 3)] + [dl('speed ', max(1, min(5, (n + 1) // 2)), f' {DIG[n]}.m') for n in range(1, 10)]
+    + '\n'.join([dl('medium-low', 2), dl('medium-high', 4), dl('medium', 3), dl('low', 1), dl('high', 5), dl('full power', 5), dl('half power', 3)] + [dl('speed ', 5, f' {DIG[1]}.m {DIG[0]}.m')] + [dl('speed ', max(1, min(5, (n + 1) // 2)), f' {DIG[n]}.m') for n in range(1, 10)]
     + [f"  sub {d}.m' lookup dl{n} {dm} {pc} {gaps('m')} p.m;" for n, L_ in ((1, DIG[1:3]), (2, DIG[3:4]), (3, DIG[4:7]), (4, DIG[7:9]), (5, DIG[9:])) for d in L_] + [f"  sub one.m' lookup dl5 {dm} {dm} {pc};"] + [f"  sub {dm}' lookup dl5 {m} {gaps('m')} p.m s.m i.m;" for m in ('', dm)])
     + '\n} dials;\nfeature ss01 { lookup dials; } ss01;')
 family('said_hot', 'f', [('gas mark', 'oven'), ('gas Mark', 'oven'), ('a very slow oven', 'oven1'), ('a slow oven', 'oven1'), ('a low oven', 'oven1'), ('a cool oven', 'oven1'), ('a warm oven', 'oven1'), ('a moderate oven', 'oven2'), ('a hot oven', 'oven3'), ('a very hot oven', 'oven3'), ('a moderately hot oven', 'oven2'),
@@ -573,6 +574,11 @@ for r in {id(r.Feature): r.Feature for r in gsub.FeatureList.FeatureRecord}.valu
 gsub.LookupList.Lookup = old[:at] + new + old[at:]; gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
 for r in gsub.FeatureList.FeatureRecord:
     if r.FeatureTag == 'calt' and not set(run) & set(r.Feature.LookupListIndex): r.Feature.LookupListIndex = sorted(r.Feature.LookupListIndex + run); r.Feature.LookupCount = len(r.Feature.LookupListIndex)
+# The pictures are on by default: calt also runs everything in ss01 and ss02, so installing the font is enough
+feats = {r.FeatureTag: r.Feature for r in gsub.FeatureList.FeatureRecord}
+for r in gsub.FeatureList.FeatureRecord:
+    if r.FeatureTag == 'calt':
+        r.Feature.LookupListIndex = sorted({*r.Feature.LookupListIndex, *feats['ss01'].LookupListIndex, *feats['ss02'].LookupListIndex}); r.Feature.LookupCount = len(r.Feature.LookupListIndex)
 if 'GDEF' not in font:
     font['GDEF'] = newTable('GDEF'); font['GDEF'].table = ot.GDEF()
 gd = font['GDEF'].table; gd.Version = 0x00010002

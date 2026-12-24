@@ -23,13 +23,10 @@ The page is [demo/recipe.html](demo/recipe.html). Its text is plain: nobody mark
 
 ```css
 @font-face { font-family: 'Mise Sans'; src: url(MiseSans-Regular.woff2) format('woff2'); }
-.step { font-family: 'Mise Sans'; font-feature-settings: 'ss01', 'ss02'; }
+.step { font-family: 'Mise Sans'; }
 ```
 
-- `calt`, on by default: the network, which decides what is bold. It also sets 1/2, 2-3 and 9x13 properly.
-- `ss01`: glyphs for times and heat.
-- `ss02`, with `ss01`: glyphs for measures and long waits.
-- `ss03`, with `ss01`: half and what is left.
+Everything is on by default, as contextual alternates (`calt`): the network, which decides what is bold, and the pictures. It also sets 1/2, 2-3 and 9x13 properly. `font-variant-ligatures: no-contextual` turns it all off, for a heading or a label. `ss03` adds pictures for half and what is left. Up to 0.18 the pictures needed `ss01` and `ss02`; pages that ask for those look the same as before.
 
 Browsers hand the font one printed line at a time, so words that wrap apart are read apart. Put a no-break space between a number and its unit, and a no-break hyphen (U+2011) in ranges. Keep a step as one plain run of text, with no tags inside, and leave letter-spacing at 0.
 
@@ -52,7 +49,7 @@ python3 tests/table_test.py fonts/allo/MiseSans-Regular.ttf
 python3 tests/typing_test.py fonts/allo/MiseSans-Regular.ttf
 ```
 
-Version 0.18 scores the same on both sets of letters:
+Version 0.19 scores the same on both sets of letters:
 
 | Test | Right |
 | --- | ---: |
