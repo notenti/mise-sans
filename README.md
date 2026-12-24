@@ -33,7 +33,7 @@ The page is [demo/recipe.html](demo/recipe.html). Its text is plain: nobody mark
 
 Browsers hand the font one printed line at a time, so words that wrap apart are read apart. Put a no-break space between a number and its unit, and a no-break hyphen (U+2011) in ranges. Keep a step as one plain run of text, with no tags inside, and leave letter-spacing at 0.
 
-`index.html` is a page to try it on: type or paste a recipe. Serve this folder and open it. `site.sh` collects what goes online, and `card.html` is the picture shown with links to it. `node demo/record.cjs` makes the GIF above and `demo/demo.mp4`. Pushing to `main` puts it at mise.nateotenti.com (`.github/workflows/page.yml`).
+`index.html` is a page to try it on: type or paste a recipe. Serve this folder and open it. `site.sh` collects what goes online, and `card.html` is the picture shown with links to it. `node demo/record.cjs` makes the GIF above and `demo/demo.mp4`. It is live at [mise.nateotenti.com](https://mise.nateotenti.com). Cloudflare Pages runs `site.sh dist` and publishes `dist` on each push to `main`.
 
 ## Build
 
