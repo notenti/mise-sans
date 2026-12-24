@@ -2,7 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mise Sans</title>
 <meta name="claude:search" content="A page to try Mise Sans, a font for recipes. Type or paste a recipe and the font bolds the amounts, times, temperatures and heat and draws a small clock, cups, spoons, flame or thermometer beside them. Sliders change a number and its picture follows. Big type on full color fields, like a type specimen or font tester.">
-<meta name="description" content="A font for recipes. Type or paste one and see it change.">
+<meta name="description" content="A font for recipes. Type or paste one and watch it mark the amounts, times and heat.">
+<link rel="canonical" href="https://mise.nateotenti.com/"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="theme-color" content="#FFC72C">
+<meta property="og:type" content="website"><meta property="og:url" content="https://mise.nateotenti.com/"><meta property="og:title" content="Mise Sans"><meta property="og:description" content="A font for recipes. Type or paste one and watch it mark the amounts, times and heat.">
+<meta property="og:image" content="https://mise.nateotenti.com/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mise Sans, a font for recipes: Add 3 cups stock. Simmer 20 minutes over low heat, with cups, a clock and a flame drawn in.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Mise;src:url(fonts/allo/MiseSans-Regular.woff2) format("woff2");font-weight:400}
 @font-face{font-family:Mise;src:url(fonts/allo/MiseSans-SemiBold.woff2) format("woff2");font-weight:600}
@@ -13,7 +17,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.5 Mise,system
 h1,h2,p,ul,pre{margin:0;padding:0}h1,h2,b{font-weight:600}
 .font{font-feature-settings:"calt" var(--on,1),"ss01" var(--on,1),"ss02" var(--on,1),"zz99" var(--z,0)}
 #top{background:var(--bg);color:var(--fg);min-height:100svh;display:flex;flex-direction:column;padding:20px var(--pad);transition:background-color .45s,color .3s}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}header a{margin-left:auto;color:inherit;text-underline-offset:4px;padding:10px 0}.get{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;background:var(--ink);color:var(--cream);text-decoration:none;font-weight:600;margin:6px 0 14px}
 h1{font-size:24px;line-height:1.2;letter-spacing:-.02em}
 #box{flex:1;display:flex;align-items:center;cursor:text;padding:28px 0}
 textarea{display:block;width:100%;border:0;padding:0;margin:0;background:none;color:inherit;caret-color:currentColor;font-family:inherit;line-height:1.28;font-size:var(--s,60px);resize:none;overflow:hidden;field-sizing:content;min-height:1.3em;outline:0;border-radius:0}
@@ -37,11 +41,11 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 h2{font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-.025em;margin-bottom:18px}
 #how p{max-width:58ch;margin-bottom:14px}
 pre{background:var(--ink);color:var(--cream);border-radius:14px;padding:20px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;margin-bottom:14px}
-@media(max-width:700px){.tiles,#how{grid-template-columns:minmax(0,1fr)}.tile{min-height:250px}button{padding:0 14px}#box{padding:22px 0}}
+@media(max-width:700px){header p{order:3;width:100%}.tiles,#how{grid-template-columns:minmax(0,1fr)}.tile{min-height:250px}button{padding:0 14px}#box{padding:22px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <section id="top">
-<header><h1>Mise Sans</h1><p>A font for recipes. Type or paste one.</p></header>
+<header><h1>Mise Sans</h1><p>A font for recipes. Type or paste one.</p><a href="#get">Get the font</a></header>
 <label id="box"><textarea id="try" class="font" aria-label="Type or paste a recipe" placeholder="Type or paste a recipe" spellcheck="false" autocapitalize="sentences"></textarea></label>
 <div class="bar">
 <div class="set" id="picks"></div>
@@ -54,7 +58,10 @@ pre{background:var(--ink);color:var(--cream);border-radius:14px;padding:20px;ove
 <p>A small neural network is stored inside the font file. Your browser runs it as it draws the letters, and the network decides which words are amounts, times, temperatures, heat or sizes.</p>
 <p>Your text never changes. Copy it and you get plain words. Nothing you type leaves this page.</p>
 <p>It gets some lines wrong. In our tests it got 85% of the lines that had something to mark, and correctly left 92% of the rest alone.</p></div>
-<div><h2>Use it on a site</h2>
+<div id="get"><h2>Get the font</h2>
+<p>Free to use, including in paid work. The download has desktop and web files for both sets of letters.</p>
+<a class="get" href="MiseSans.zip" download>Download Mise Sans</a>
+<p>To use it on a site:</p>
 <pre><code>@font-face {
   font-family: 'Mise Sans';
   src: url(MiseSans-Regular.woff2) format('woff2');
@@ -63,7 +70,7 @@ pre{background:var(--ink);color:var(--cream);border-radius:14px;padding:20px;ove
   font-family: 'Mise Sans';
   font-feature-settings: 'ss01', 'ss02';
 }</code></pre>
-<p>It is one file of about 200 KB. The letters come from Allo by Josh Puckett, or from Geist by Vercel, and the license is the SIL Open Font License.</p></div>
+<p>The web font is about 200 KB. The letters come from Allo by Josh Puckett, or from Geist by Vercel, and the license is the SIL Open Font License.</p></div>
 </section>
 <script>{
 const $=i=>document.getElementById(i),box=$('try'),C='#FFF8EA',K='#17130E',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;

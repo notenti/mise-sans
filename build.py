@@ -1,4 +1,4 @@
-"""Build Mise Sans, a font that reads recipes: python3 build.py <allo|geist> [outdir]
+"""Build Mise Sans, a font for recipes: python3 build.py <allo|geist> [outdir]
 
 Everything happens in the font's own tables (GSUB substitutions), so it works wherever OpenType does and the
 text underneath stays plain ("1/2 cup", "350°F"). Needs fonttools, brotli, numpy and skia-pathops.
@@ -590,7 +590,7 @@ def name(f, style):
     n = f['name']
     for i in (16, 17, 21, 22, 25): n.removeNames(nameID=i)
     for i, v in {1: FAMILY + ('' if style == 'Regular' else ' ' + style), 2: 'Regular', 3: f'{FILE}-{style}-{VERSION}', 4: f'{FAMILY} {style}', 5: f'Version {VERSION}',
-                 6: f'{FILE}-{style}', 16: FAMILY, 17: style, 10: 'A font that reads recipes. ' + CREDIT}.items():
+                 6: f'{FILE}-{style}', 16: FAMILY, 17: style, 10: 'A font for recipes. ' + CREDIT}.items():
         n.setName(v, i, 3, 1, 0x409)
     n.names = [r for r in n.names if r.platformID == 3]
 name(font, 'Regular'); name(bold, 'SemiBold')
