@@ -10,8 +10,8 @@ F='Cook over {} until soft.|Melt the butter over {}.|Set a pan over {} and add t
 B='Bring the sauce to {}.|Bring the pot to {}, then cover.|Wait for {} before adding the pasta.'
 SECTIONS=[
 ('How numbers are written',[
- ('Fractions',['1/2 cup','½ cup','1/3 cup','⅔ cup','3/4 tsp','⅛ tsp','one half cup','0.5 cup','.5 cup'],am('sugar'),'cup|tsp',['cup14:¼','cup13:⅓','cup12:½','cup23:⅔','cup34:¾'],'have','The glyph fills to match the fraction.'),
- ('Mixed numbers',['1 1/2 cups','1½ cups','1 ½ cups','1-1/2 cups','1 and 1/2 cups','one and a half cups','1.5 cups','1.25 cups','1,5 cups'],am('sugar'),'cup',['cup1 cup12:1½'],'have',''),
+ ('Fractions',['1/2 cup','½ cup','1/3 cup','⅔ cup','3/4 tsp','⅛ tsp','one half cup','0.5 cup','.5 cup','0.6 cup','.3 cup','3/8 cup','⅞ cup'],am('sugar'),'cup|tsp',['cup14:¼','cup13:⅓','cup12:½','cup23:⅔','cup34:¾'],'have','The glyph fills to match the fraction, to the nearest tenth.'),
+ ('Mixed numbers',['1 1/2 cups','1½ cups','1 ½ cups','1-1/2 cups','1 and 1/2 cups','one and a half cups','1.5 cups','1.25 cups','1,5 cups','1.6 cups','2.3 cups','1⅜ cups'],am('sugar'),'cup',['cup1 cup12:1½'],'have',''),
  ('Ranges',['2-3 cups','2–3 cups','2 - 3 cups','2 to 3 cups','2 or 3 cups','two to three cups','1 to 1½ cups','1/4 to 1/2 cup','between 2 and 3 cups'],am('water'),'cup',['cup1 cup1:2–3'],'have','Draws the smaller number, so you can’t add too much.'),
  ('Roughly',['about 2 cups','around 2 cups','roughly 2 cups','~2 cups','approx. 2 cups','at least 2 cups','up to 2 cups','2 cups or so','no more than 2 cups','almost 2 cups'],am('water'),'cup',['cup1 cup1:2'],'have','The hedge word can be bold or plain. The amount must be bold.'),
  ('More of it',['another 5 minutes','5 more minutes','5 minutes more','5 minutes longer','an additional 5 minutes','an extra 5 minutes','the last 5 minutes','the first 5 minutes'],T,'clock|hours',['clock5:5'],'have',''),
@@ -21,7 +21,7 @@ SECTIONS=[
  ('Minutes',['10 minutes','10 min','10 mins','10 min.','10min','10m','ten minutes','a minute','a few minutes','a couple of minutes','several minutes'],T,'clock|hours',['clock5:5','clock15:15','clock30:30','clock45:45'],'have',''),
  ('A range of minutes',['8-10 minutes','8 to 10 minutes','8 or 10 minutes','8–10 min','five to six minutes','up to 10 minutes','at least 10 minutes','about 10 minutes'],T,'clock|hours',['clock8:8–10'],'have',''),
  ('Part of an hour',['half an hour','a half hour','1/2 hour','½ hour','quarter of an hour','a quarter hour','three-quarters of an hour','¾ hour'],T,'clock|hours',['clock15:¼','clock30:½','clock45:¾'],'have',''),
- ('Hours',['2 hours','2 hrs','2 hr','2 hr.','2h','2hrs','two hours','an hour','1½ hours','1 1/2 hours','1.5 hours','an hour and a half','a couple of hours','2-3 hours','several hours'],T,'hours',['hours1:1','hours2:2','hours35:3½','hours8:8'],'have',''),
+ ('Hours',['2 hours','2 hrs','2 hr','2 hr.','2h','2hrs','two hours','an hour','1½ hours','1 1/2 hours','1.5 hours','1.75 hours','an hour and a half','a couple of hours','2-3 hours','several hours'],T,'hours',['hours1:1','hours2:2','hours35:3½','hours8:8'],'have',''),
  ('Hours and minutes',['1 hour 20 minutes','1 hour and 20 minutes','1 hr 20 min','1h 20m','1h20','1:20'],T,'hours',['hours1'],'have','One glyph for the whole time, not two.'),
  ('Overnight',['overnight','overnight or up to 2 days','8 hours or overnight'],'Chill it {}.|Soak the beans {}.|Leave the dough in the fridge {}.','night|clock|hours|cal',['night'],'have',''),
  ('All day, all night',['all day','all night','until morning','until the next day'],'Let it cook {}.|Leave it {}.|Simmer the stock {}.','night|cal',['night:night','cal1:day'],'have',''),

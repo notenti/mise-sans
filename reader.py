@@ -17,7 +17,7 @@ from fontTools.ttLib.tables import otTables as ot
 FOLD = dict(zip('éèêñçîïâáàäãåíóôöõúüûø’ʼ×', "eeenciiaaaaaaioooouuuo''x"))
 TOK = re.compile(r"[a-z']+|[0-9]+|\S")
 CLASSES = 10
-FRACTIONS = '½¼¾⅓⅔⅛'
+FRACTIONS = '½¼¾⅓⅔⅛⅜⅝⅞'
 norm = lambda c: FOLD.get(c.lower(), c.lower())
 let = lambda c: ord(c) - 96 if len(c) == 1 and 'a' <= c <= 'z' else 0
 
