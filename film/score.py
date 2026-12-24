@@ -60,7 +60,7 @@ a=Typed('clock',20.72,.072).typ('for 10 minutes').mark('m10').to(22.2).hop(7).ho
 a.to(22.92).hop(5,.09,True).hop(4,.17,True).typ('20').mark('m20').to(23.67).hop(5,.09,True).hop(4,.17,True).typ('45').mark('m45').to(24.7).hop(14,.16).wordback().wordback().wait(.04).typ('4 hours').mark('hours')
 Typed('sun',27.65,.072).typ('Let it rest for 3 days.').mark('days')
 Typed('moon',38.45,.1).typ('Ovre',.9).wait(.2).back(2,.12).wait(.05).typ('ernight').mark('night').typ('.')
-for n,s in(('mise','Mise Sans'),('mise1','Mıse Sans'),('tag','A font that reads recipes.')):x=Typed(n,0);x.L=s;x.car=len(s);x.put()
+for n,s in(('mise','Mise Sans'),('mise1','Mıse Sans'),('tag','A font for recipes.')):x=Typed(n,0);x.L=s;x.car=len(s);x.put()
 # the page: read line by line, the way a browser hands lines to a font. | marks where the ball lands, one eighth note each
 PAGE=['Whisk |3 cups |flour, |2 tbsp |sugar','and |1 tsp |salt. |Melt in |1 stick |of butter','over |low heat. |Stir, pour and','bake at |350°F |for |45 minutes.','Rest for |1 hour, |then chill |overnight.']
 t=S['page']+.75;pg=[];keys.append([S['page']+.5,'w'])   # the ball lands on the font's name first

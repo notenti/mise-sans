@@ -136,7 +136,7 @@ function moon(t){bg(NAVY);const g=io(37.9,38.75,t),X=mix(LB.x,960,g),Y=mix(LB.y,
 
 // 11. the circle is the dot on the i
 function title(t){bg(YEL);const s=350,y=590,F0=LN.mise.runs['Mise Sans'],F={w:F0.w,g:F0.g.map(g=>g[0]==='i'?['idotless',...g.slice(1)]:g)},x0=960-F.w*s/2;F.g.forEach(([g,c,x,p,w],i)=>{const a=t-41.45-i*.045,k=back(0,.5,a,1.5);if(a>0)put(g,{x:x0+x*s,y:y+(1-k)*300,r:(1-k)*.12,z:1,a:lin(0,.12,a)},s,w,K)});
- const T=LN.tag.runs['A font that reads recipes.'],ts=88,tx=960-T.w*ts/2;for(const[g,c,x,p,w]of T.g){const a=t-42.35-c*.02,k=out(0,.4,a);if(a>0)put(g,{x:tx+x*ts,y:790+(1-k)*30,r:0,z:1,a:k},ts,w,K)}
+ const T=LN.tag.runs['A font for recipes.'],ts=88,tx=960-T.w*ts/2;for(const[g,c,x,p,w]of T.g){const a=t-42.35-c*.02,k=out(0,.4,a);if(a>0)put(g,{x:tx+x*ts,y:790+(1-k)*30,r:0,z:1,a:k},ts,w,K)}
  const j=F.g[1],b=BOX.j,i=BOX.i,cx=x0+(j[2]+(b[0]+b[2])/2)*s,r=(i[2]-i[0])*s*.66,cy=y-(i[3]*s)+r*.75,k=bounce(41.75,42.75,t),sq=1-.25*Math.exp(-Math.max(0,t-42.25)*14)*(t>42.25);ctx.fillStyle=HOT;ctx.beginPath();ctx.ellipse(cx,mix(-120,cy,k)+r*(1-sq),r*(2-sq),r*sq,0,0,7);ctx.fill()}
 
 // how each scene takes over from the last: never the same way twice in a row
