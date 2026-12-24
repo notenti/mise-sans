@@ -1,3 +1,8 @@
 setting.fea
 __pycache__/
 *.pyc
+film/fr/
+film/st/
+film/meta.json
+film/sound.wav
+film/one-egg.mp4
