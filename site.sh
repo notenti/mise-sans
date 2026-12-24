@@ -1,7 +1,7 @@
 #!/bin/bash
 # Collects the page, the web fonts and the download into one folder: ./site.sh <folder>
-set -e; out=$(realpath -m "$1"); cd "$(dirname "$0")"; mkdir -p "$out/fonts/allo" "$out/fonts/geist"
-cp index.html icon.svg card.png "$out/"; cp fonts/allo/*.woff2 "$out/fonts/allo/"; cp fonts/geist/MiseSansGeist-Regular.woff2 "$out/fonts/geist/"
+set -e; out=$(realpath -m "$1"); cd "$(dirname "$0")"; mkdir -p "$out/fonts/allo"
+cp index.html icon.svg card.png "$out/"; cp fonts/allo/*.woff2 "$out/fonts/allo/"
 python3 - "$out/MiseSans.zip" <<'P'
 import sys,glob,zipfile
 with zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED) as z:
