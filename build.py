@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BASES = {'allo': ('sources/allo/AlloVariable.woff2', 'Mise Sans', 'MiseSans', 'Based on Allo by Josh Puckett and Inter by The Inter Project Authors.'),
          'geist': ('sources/geist/Geist-Variable.ttf', 'Mise Sans Geist', 'MiseSansGeist', 'Based on Geist by Vercel, in collaboration with basement.studio.')}
 base = sys.argv[1]; src, FAMILY, FILE, CREDIT = BASES[base]; src = os.path.join(HERE, src); npz = os.path.join(HERE, 'reader.npz')
-out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'fonts', base); os.makedirs(out, exist_ok=True); VERSION = '0.15'
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'fonts', base); os.makedirs(out, exist_ok=True); VERSION = '0.16'
 OPSZ, BOLD = 16, 600
 DIG = 'zero one two three four five six seven eight nine'.split()
 LOW = [chr(c) for c in range(97, 123)]
@@ -184,12 +184,7 @@ def pie(a, b, r=9.6):
     e.closePath(); return q
 pic('half', all_(ring(12, 12, 9.6, 2.1), pie(.5, 1)), 23); pic('third', all_(ring(12, 12, 9.6, 2.1), pie(0, 1 / 3)), 23)
 pic('rest', all_(pie(0, .5, 10.6), *(dot(12 - 9.6 * math.sin(math.pi * i / 8), 12 - 9.6 * math.cos(math.pi * i / 8), 1.05) for i in range(1, 8))), 23)
-# long waits: an hourglass with more sand for more hours; a dark clock with a moon for overnight; a solid calendar with a dot a day
-BULB = 'M10 12H12.600C14.200 14.600 17.600 15.800 17.600 20.500H5C5 15.800 8.400 14.600 10 12Z'
-for n in (1, 1.5, *range(2, 11)):
-    h_ = {1: 1.9, 1.5: 2.6, 2: 3.3, 3: 4.5, 4: 5.6, 5: 6.4, 6: 7, 7: 7.5}.get(n, 8.6)
-    pic('hours15' if n == 1.5 else f'hours{n}', all_(line('M5 3.500H17.600C17.600 8.200 14.200 9.400 12.600 12C14.200 14.600 17.600 15.800 17.600 20.500H5C5 15.800 8.400 14.600 10 12C8.400 9.400 5 8.200 5 3.500Z', 1.9),
-        line('M3.600 2.600H19M3.600 21.400H19', 2.5), op(solid(BULB), box(0, 20.5 - h_, 24, 20.5), 'INTERSECTION')), 22)
+# long waits: a dark clock with a moon for overnight; a solid calendar with a dot a day
 def shifted(p, m):
     q = pathops.Path(); p.draw(TransformPen(q.getPen(), m)); return q
 pic('night', op(dot(12, 12, 10.4), shifted(op(dot(0, 0, 6.7), dot(3.6, -3.6, 5.7), 'DIFFERENCE'), (1, 0, 0, 1, 11.2, 12.8)), 'DIFFERENCE'), 23)
@@ -204,13 +199,16 @@ for n in (1, 2, 3):
     pic(f'oven{n}', all_(op(solid('M4 1.500H20A3 3 0 0 1 23 4.500V20A3 3 0 0 1 20 23H4A3 3 0 0 1 1 20V4.500A3 3 0 0 1 4 1.500Z'), solid('M4.500 3.500H19.500A1.400 1.400 0 0 1 21 5V19.500A1.400 1.400 0 0 1 19.500 21H4.500A1.400 1.400 0 0 1 3 19.500V5A1.400 1.400 0 0 1 4.500 3.500Z'), 'DIFFERENCE'), line('M2.500 7.800H21.500', 1.8),
         *(line(f'M{12 + (i - (n - 1) / 2) * 5:.1f} 18.600c-1.700-1.500 1.700-2.700 0-4.200s.7-2 0-2.600', 1.8) for i in range(n))), 27)
 for n, h in enumerate((2.6, 5.6, 8.6, 11.4), 1): pic(f'thermo{n}', all_(line('M4.200 13.600V4.400a2.800 2.800 0 0 1 5.600 0v9.200a4.700 4.700 0 1 1-5.600 0z', 1.8), dot(7, 17.4, 3), line(f'M7 17V{16.4 - h}', 2.4)), 16)
-# an hour or more, however it is written: a dark clock with its hands cut out, a pair with the moon of overnight
-HANDS = line('M12 6.200V12.300L16.200 14.800', 2.3)
-HOUR = {'dark': lambda: op(dot(12, 12, 10.4), HANDS, 'DIFFERENCE'),
-        'open': lambda: all_(ring(12, 12, 9.6, 2.1), line('M12 6.600V12.300L15.800 14.600', 2.1)),
-        'lap': lambda: all_(op(ring(12, 12, 9.2, 2.3), solid('M12 12L12 -4L25 -4L25 6.500Z'), 'DIFFERENCE'), solid('M11.200 -1.600L17.600 2.900L11.200 7.400Z'), dot(12, 12, 3.4)),
-        'timer': lambda: all_(op(dot(12, 13.6, 8.9), line('M12 9V13.900', 2.3), 'DIFFERENCE'), line('M9.600 2.300H14.400', 2.4), line('M12 2.300V6', 2.2), line('M19.300 5.300L20.600 6.600', 2.4))}[os.environ.get('HOUR', 'dark')]()
-glyf['clock60'] = to_glyph(grid(HOUR)); glyf['clock60'].recalcBounds(glyf); hmtx['clock60'] = (round(LSB + 23 * K + UPM * .12), glyf['clock60'].xMin)
+# hours sweep a 12-hour face the way minutes sweep a 60-minute one, in a heavier rim so 3 hours can't pass for 15 minutes
+def hour_face(h):
+    h = min(h, 11)          # never a whole circle, which reads as a button
+    if os.environ.get('HOUR') == 'dark': return op(dot(12, 12, 10.9), pie(0, h / 12, 8.4), 'DIFFERENCE')
+    return op(ring(12, 12, 9.45, 2.9), pie(0, h / 12, 7), 'UNION')
+HALVES = {15: 1.5, 25: 2.5, 35: 3.5}
+for n, h in {**{n: n for n in range(1, 13)}, **HALVES}.items():
+    glyf[f'hours{n}'] = to_glyph(grid(hour_face(h))); glyf[f'hours{n}'].recalcBounds(glyf); hmtx[f'hours{n}'] = (round(LSB + 23 * K + UPM * .12), glyf[f'hours{n}'].xMin)
+    if f'hours{n}' not in order: order.append(f'hours{n}')
+glyf['clock60'] = to_glyph(grid(hour_face(1))); glyf['clock60'].recalcBounds(glyf); hmtx['clock60'] = hmtx['hours1']          # 60 to 79 minutes
 # bigger volumes, weights, small amounts and packages; anything that holds something fills to match the number
 def minus(a, *ps):
     for p in ps: a = op(a, p, 'DIFFERENCE')
@@ -320,7 +318,8 @@ T, H, O = (tag(NUM, s) for s in 'tho'); Dt, Do = tag(DIG, 't'), tag(DIG, 'o');
 def once(s, first):                                     # one picture per range: "8-10 minutes", "1 1/2 hours", "10 to 12", "1 hour 20"
     n, sp = tag(NUM, s), cls(f'{g}.{s if s not in "oi" else "f"}' for g in ('space', nb)); sep = cls([f'{g}.{s}' for g in SEP] + ([f'space.f', f'{nb}.f', f'{hyph}.f'] if s in 'oi' else []))
     let_ = lambda c: f'{c}.f' if s in 'oi' else f'{c}.b'
-    return ''.join(f"  ignore sub {b} {first}';\n" for b in (n, f'{n} {sep}', f"{n} {sp} {let_('t')} {let_('o')} {sp}", f"{n} {sp} {let_('o')} {let_('r')} {sp}", f"[u.b h.b] r.b {sp}", f"[u.b h.b] r.b s.b {sp}", f"{n} [h.b space.h {nb}.h] {sp}", f"{n} h.b", f"{n} {sp} h.b {sp}")[:4 if s in 'oi' else 9])
+    any_ = cls(sorted({g for g in have if re.fullmatch(f'(space|{nb})(\\.[bth])?', g)}))
+    return ''.join(f"  ignore sub {b} {first}';\n" for b in (n, f'{n} {sep}', f"{n} {sp} {let_('t')} {let_('o')} {sp}", f"{n} {sp} {let_('o')} {let_('r')} {sp}", f"[u.b h.b] r.b {sp}", f"[u.b h.b] r.b s.b {sp}", f"{n} [h.b space.h {nb}.h] {sp}", f"{n} h.b", f"{n} {sp} h.b {sp}", *(f"{u} {any_} [a a.b] [n n.b] [d d.b] {any_}" for u in ('u.b r.b', 'r.b s.b', 'h.b r.b')))[:4 if s in 'oi' else 12])
 st = [once('t', tag(start, 't'))]
 st += [f"  sub {Dt}' lookup c_half {m}{g}s.b e.b c.b;" for m in ('', Dt + " ") for g in ('', f"[space.t {nb}.t space.b {nb}.b] ")]          # "30 seconds to 1 minute"
 st.append(f"  sub {Dt}' lookup c_full {Dt}' {Dt}';")
@@ -473,7 +472,7 @@ pairs = [(a, b) for a in NW.values() for b in NW.values() if b - a in (1, 2, 5, 
 def spelled(unit, pic_, top=99):                       # "nine min", "five to six min", "three or four min"
     P = [(f'{WORD[a]} {j} {WORD[b]} {unit}', pic_(a)) for a, b in pairs if a <= top for j in ('to', 'or')]
     return P + [(f'{w} {unit}', pic_(n)) for w, n in NW.items() if n <= top]
-clk = lambda n: f'clock{min(n, 60)}'
+clk = lambda n: f'clock{min(n, 60)}' if n < 80 else 'hours15'
 def spare(L, s='b'):                                    # one picture per phrase: not again at "six" in "five to six", at "four" in "twenty-four", at "an hour" in "half an hour"
     e = cls(f'{c}.{s}' for c in 'eorntxy'); sp = gaps(s); hy = joins(s); x = cls(sorted({f'{p[0]}.{s}' for p, _ in L} | {f'{p[0].upper()}.{s}' for p, _ in L}))
     return f"  ignore sub {e} {sp} t.{s} o.{s} {sp} {x}'; ignore sub {e} {sp} o.{s} r.{s} {sp} {x}'; ignore sub {hy} {x}'; ignore sub f.{s} {sp} a.{s}';\n"
@@ -482,9 +481,9 @@ def family(name, s, L, gap, feature):
     if feature == 'ss01': fea.append(f'feature ss01 {{ lookup {name}; }} ss01;')
 family('said_min', 'b', spelled('mi', clk) + spelled('sec', lambda n: 'clock1', 99) + [('a minute', 'clock1'), ('a couple of min', 'clock2'), ('a few min', 'clock3'), ('few min', 'clock3'), ('several min', 'clock5'), ('a couple min', 'clock2'), ('a few sec', 'clock1'), ('a couple of sec', 'clock1'),
     ('half an hour', 'clock30'), ('half hour', 'clock30'), ('a half hour', 'clock30'), ('a quarter of an hour', 'clock15'), ('a quarter hour', 'clock15'), ('three quarters of an hour', 'clock45'), ('quarter of an hour', 'clock15'), ('three-quarters of an hour', 'clock45')], False, 'ss01')
-hrs = lambda n: f'hours{min(n, 10)}'
+hrs = lambda n: f'hours{min(n, 12)}'
 family('said_long', 'b', spelled('hour', hrs, 20) + spelled('day', lambda n: f'cal{min(n, 8)}') + spelled('week', lambda n: 'cal7' if n == 1 else 'cal8') + spelled('month', lambda n: 'cal8') + [('an hour and a half', 'hours15'), ('an hour', 'hours1'), ('about an hour', 'hours1'), ('a full hour', 'hours1'), ('a good hour', 'hours1'),
-    ('a few hour', 'hours3'), ('several hour', 'hours5'), ('a couple of hour', 'hours2'), ('a couple hour', 'hours2'), ('twenty-four hour', 'hours10'), ('forty-eight hour', 'hours10'), ('a day', 'cal1'), ('a full day', 'cal1'), ('all day', 'cal1'), ('a few day', 'cal3'), ('several day', 'cal5'), ('a couple of day', 'cal2'), ('a week', 'cal7'),
+    ('a few hour', 'hours3'), ('several hour', 'hours5'), ('a couple of hour', 'hours2'), ('a couple hour', 'hours2'), ('twenty-four hour', 'hours12'), ('forty-eight hour', 'hours12'), ('a day', 'cal1'), ('a full day', 'cal1'), ('all day', 'cal1'), ('a few day', 'cal3'), ('several day', 'cal5'), ('a couple of day', 'cal2'), ('a week', 'cal7'),
     ('a few week', 'cal8'), ('a couple of week', 'cal8'), ('a fortnight', 'cal8'), ('a year', 'cal8'), ('all night', 'night'), ('until morning', 'night'), ('until the next day', 'cal1'), ('a month', 'cal8'), ('a few month', 'cal8'), ('a couple of month', 'cal8')], True, 'ss02_')
 kits = []
 for u, p in (('cup', 'cup'), ('tablesp', 'tbsp'), ('teasp', 'tsp'), ('tbsp', 'tbsp'), ('tsp', 'tsp')):
@@ -514,14 +513,16 @@ fea.append('lookup dials {\n' + f"  ignore sub {cls(c + '.m' for c in LOW + UP)}
     + '\n} dials;\nfeature ss01 { lookup dials; } ss01;')
 family('said_hot', 'f', [('gas mark', 'oven'), ('gas Mark', 'oven'), ('a very slow oven', 'oven1'), ('a slow oven', 'oven1'), ('a low oven', 'oven1'), ('a cool oven', 'oven1'), ('a warm oven', 'oven1'), ('a moderate oven', 'oven2'), ('a hot oven', 'oven3'), ('a very hot oven', 'oven3'), ('a moderately hot oven', 'oven2'),
     ('room temp', 'thermo1'), ('cool room temp', 'thermo1'), ('broiler', 'broil'), ('high broil', 'broil'), ('low broil', 'broil'), ('a hot broiler', 'broil')] + [(f'gas {w}', 'oven2') for w in ONES[:9]] + [(f'{w} hundred', 'oven') for w in ('two', 'three', 'four', 'five')], False, 'ss01')
-# half an hour is half a clock; longer ones get the hourglass, and a whole day gets the calendar
+# half an hour is half a clock; from an hour up the slice is out of 12 hours, also for 90 or 120 minutes
 hf = [f"{VF['12']}.h"], [f"{frac['one', 'numr']}.h", f'{fbar}.h', f"{frac['two', 'dnom']}.h"]
-to = [*(f'hours{n}' for n in (1, 15, *range(2, 11))), 'cal1', 'cal2', 'cal3', 'clock30', 'clock15', 'clock45']
+to = [*(f'hours{n}' for n in (1, 15, 25, 35, *range(2, 13))), 'cal1', 'cal2', 'cal3', 'clock30', 'clock15', 'clock45']
 fea.append('\n'.join(f'lookup to_{p} {{ sub clock60 by {p}{"" if p.startswith("clock") else " gapafter"}; }} to_{p};' for p in to)); two_ = lambda a: f"{DIG[int(a[0])]}.h {DIG[int(a[1])]}.h"
 fea.append('lookup waits {\n' + '\n'.join([f"  sub clock60' lookup to_clock30 {' '.join(h)};" for h in hf] + [f"  sub clock60' lookup to_clock{m} {h};" for k, m in (('14', 15), ('34', 45)) for h in (f'{VF[k]}.h', f"{frac[DIG[int(k[0])], 'numr']}.h {fbar}.h {frac[DIG[int(k[1])], 'dnom']}.h")]
     + [f"  sub clock60' lookup to_clock30 zero.h {cmap[0x2E]}.h five.h;", f"  sub clock60' lookup to_hours15 one.h {cmap[0x2E]}.h five.h;"] + [f"  sub clock60' lookup to_{p} {two_(a)};" for a, p in ()]
-    + [f"  sub clock60' lookup to_hours15 one.h {t}{' '.join(h)};" for h in hf for t in ('', 'thin.h ')]
-    + [f"  sub clock60' lookup to_hours10 {tag(DIG[1:3], 'h')} {tag(DIG, 'h')};", f"  sub clock60' lookup to_hours10 {tag(DIG[3:], 'h')} {tag(DIG, 'h')};"] + [f"  sub clock60' lookup to_hours{n} {DIG[n]}.h;" for n in range(1, 10)]) + '\n} waits;')
+    + [f"  sub clock60' lookup to_hours{n}5 {DIG[n]}.h {t}{' '.join(h)};" for n in (1, 2, 3) for h in (*hf, [cmap[0x2E] + '.h', 'five.h']) for t in ('', 'thin.h ')]
+    + [f"  sub clock60' lookup to_hours{n} one.h {DIG[n - 10]}.h;" for n in (10, 11)] + [f"  sub clock60' lookup to_hours12 {tag(DIG[1:], 'h')} {tag(DIG, 'h')};"] + [f"  sub clock60' lookup to_hours{n} {DIG[n]}.h;" for n in range(1, 10)]
+    + [f"  sub clock60' lookup to_hours{n} one.t {tag(DIG[a:b], 't')} {Dt};" for n, a, b in ((15, 0, 1), (2, 1, 4), (25, 4, 7), (3, 7, 10))] + [f"  sub clock60' lookup to_hours4 {tag(DIG[2:], 't')} {Dt} {Dt};", f"  sub clock60' lookup to_hours15 {tag(DIG[8:], 't')} {Dt};"])+ '\n} waits;')
+fea.append('feature ss01 { lookup waits; } ss01;')
 fea.append('\n'.join(f'lookup to_o{n} {{ sub oven by oven{n}; }} to_o{n};' for n in (1, 2, 3)) + '\n' + '\n'.join(f'lookup to_t{n} {{ sub thermo by thermo{n}; }} to_t{n};' for n in (1, 2, 3, 4)))
 dg = lambda a, b: cls(f'{d}.{s}' for d in DIG[a:b] for s in 'oi'); dD = dg(0, 10); CD, FD = [f'[{deg}.b space.f {nb}.f] C.f', 'C.f'], [f'[{deg}.b space.f {nb}.f] F.f', 'F.f']
 fea.append(f"""lookup hotter {{
@@ -540,8 +541,8 @@ feature ss03 {{ lookup parts; }} ss03;""")
 g4_ = lambda x, o: f"sub [g.f G.f]' lookup {put(o, before=('g.f', 'G.f'), gap=False)} {x} {dg(1, 10)};"
 fea.append(f"lookup gas {{ {g4_('a.f s.f ' + gaps('f'), 'oven2')} {g4_('M.f', 'oven2')} }} gas;\nfeature ss01 {{ lookup gas; }} ss01;")
 fea = [x.replace('lookup said_hot {\n', f'lookup said_hot {{\n  ignore sub h.f o.f t.f {gaps("f")} b.f\' r.f;\n') for x in fea]
-# one thermometer for every temperature and one clock for minutes and hours: the kinds the network mixes up look the same (the owner's call, 2026-12-23)
-fea = [re.sub(r'(?<!\w)hours\d+(?: gapafter)?', 'clock60', re.sub(r'(?<!\w)(?:oven|thermo)\d?(?!\w)(?: gapafter)?', 'thermo3', x)) for x in fea]
+# one thermometer for every temperature: the kinds the network mixes up look the same (the owner's call, 2026-12-23)
+fea = [re.sub(r'(?<!\w)(hours\d+) gapafter', r'\1', re.sub(r'(?<!\w)(?:oven|thermo)\d?(?!\w)(?: gapafter)?', 'thermo3', x)) for x in fea]
 for i_, x_ in enumerate(fea):                              # the long ones go through 32-bit offsets, or the table overflows
     if len(x_) > 20000 and x_.startswith('lookup '): n_ = x_.split()[1]; fea[i_] = x_.replace(f'lookup {n_} {{', f'lookup {n_} useExtension {{', 1)
 open(f'{out}/setting.fea', 'w').write('\n'.join(fea))

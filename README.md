@@ -1,5 +1,7 @@
 # Mise Sans
 
+![Recipe steps typed in Mise Sans. As the words are typed, deleted and retyped, the clock, cups, flame and calendar change to match.](demo/demo.gif)
+
 A font that reads recipes. A small neural network inside its OpenType tables finds the amounts, times, temperatures, heat levels and sizes in a line, sets them in bold and puts a small glyph in front. There is no JavaScript, and the text underneath stays plain.
 
 It comes on two sets of letters, with the same network and the same glyphs:
@@ -23,7 +25,7 @@ It comes on two sets of letters, with the same network and the same glyphs:
 
 Browsers hand the font one printed line at a time, so words that wrap apart are read apart. Put a no-break space between a number and its unit, and a no-break hyphen (U+2011) in ranges. Keep a step as one plain run of text, with no tags inside, and leave letter-spacing at 0.
 
-Open `demo/index.html` from a local server to try it.
+Open `demo/index.html` from a local server to try it. `node demo/record.cjs` makes the GIF above and `demo/demo.mp4`.
 
 ## Build
 
@@ -42,7 +44,7 @@ python3 tests/table_test.py fonts/allo/MiseSans-Regular.ttf
 python3 tests/typing_test.py fonts/allo/MiseSans-Regular.ttf
 ```
 
-Version 0.15 scores the same on both sets of letters:
+Version 0.16 scores the same on both sets of letters:
 
 | Test | Right |
 | --- | ---: |
@@ -50,7 +52,7 @@ Version 0.15 scores the same on both sets of letters:
 | Lines where nothing should | 525 of 568 |
 | Spellings in the terms table (111 terms) | 638 of 667 |
 
-Typed key by key, a glyph changes its mind 0.67 times a line. Pages have been looked at in Chromium only.
+Typed key by key, a glyph changes its mind 0.68 times a line. Pages have been looked at in Chromium only.
 
 `tests/terms.py` is the specification: every term, its spellings and its glyph. Never train on `tests/lines.json` or on the sentences in `terms.py`. If the wrong thing is bold, add training examples. Do not add word lists or matching rules to the font.
 
