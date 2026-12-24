@@ -1,146 +1,106 @@
-// Type set by the real font (score.js), liquid colour drawn per pixel by the shader, timing by GSAP.
-const W=1920,H=1080,M=SCORE.M,U=SCORE.U,DUR=M.fin;
-const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
-const CREAM='#FFF4DC',INK='#17130E';
-// each wash: three tones that marble together, and the ink that reads on it
-const PAL={
- butter:['#FFC91F','#FFDD55','#FFF0A0',INK], amber:['#FF9A1F','#FFB52E','#FFD75A',INK], orange:['#F9601B','#FF8A24','#FFC043',INK],
- red:['#D9210F','#F2401A','#FF8A2B',CREAM], brown:['#4A200C','#7A3610','#B45A18',CREAM], char:['#0E0B0A','#1B1614','#352B26',CREAM],
- night:['#0B1240','#142063','#2B3F9C',CREAM], moon:['#FFD23F','#FFE27A','#FFF3BE',INK]};
-const pal=(a,b=a,k=0)=>PAL[a].flatMap((c,i)=>{const x=hex(c),y=hex(PAL[b][i]);if(i===3)k=Math.min(1,Math.max(0,(k-.5)*40+.5));return x.map((v,j)=>v+(y[j]-v)*k)});
+// One circle: the salt, the cup, the pan, the burner, the bowl, the bulb, the clock, the sun, the ball, the moon and the dot on the i are all the same circle.
+const K='#17130E',C='#FFF8EA',RED='#F4552F',HOT='#FF4B2B',YEL='#FFC72C',NAVY='#10163F',CUP=[1385,540,340];
+const L={};for(const n in LN)if(!/mise|tag/.test(n))L[n]=new Line(n);
+const iris=(x,y,r,f)=>inside(()=>ctx.arc(x,y,Math.max(0,r),0,7),f),far=(x,y)=>Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+4;
 
-// ---- timing: one plain object per wash, moved by a GSAP timeline
-const S={blob:{x:610,y:500,r:0,k:0},cup:{a:0,b:0,c:0},burn:{p:-260},heat:{y:-160,k:0},wedge:{a:0,on:0,k:0},char:{r:2600,on:0,x:0,y:0},bake:{y:512,x:-200},night:{y:-170},moon:{x:0,y:0,r:0,cut:.34,k:0},tx:{wet:0,out:0},end:{a:0,y:60,b:0},speed:{v:0}};
-const tl=gsap.timeline({paused:true});
-const T=(o,v,at,d,e='power2.inOut')=>tl.to(o,{...v,duration:d,ease:e},at);
-T(S.blob,{r:235},M.tbsp-.05,1.5,'elastic.out(1,.7)');
-// three cups, three pours, each on its own beat; then they join
-T(S.cup,{a:430},M.cups-.12,.7,'back.out(1.5)');T(S.cup,{b:430},M.cups+.18,.7,'back.out(1.5)');T(S.cup,{c:430},M.cups+.48,.7,'back.out(1.5)');
-T(S.cup,{a:2000,b:2000,c:2000},M.cups+1.2,1.15,'power2.in');
-T(S.tx,{wet:1},M.cups+.7,1.2);
-T(S.heat,{y:190},M.low-.1,1.3,'back.out(1.6)');
-T(S.heat,{y:600,k:.5},M.med-.1,1.2,'back.out(1.4)');
-T(S.heat,{y:1420,k:1},M.high-.12,1.25,'power2.inOut');
-T(S.tx,{wet:.9},M.high,.8);T(S.tx,{wet:.6},M.s3,.4);
-// the clock ticks round in five-minute steps
-const ticks=(from,to,at,gap)=>{for(let m=from+5,i=0;m<=to;m+=5,i++)T(S.wedge,{a:m/60},at+i*gap,gap*.8,'back.out(2.2)')};
-ticks(0,10,M.ten-.6,.24);ticks(10,20,M.twenty-.1,.24);ticks(20,45,M.forty-.1,.15);
-T(S.wedge,{a:1.12},M.hours-.15,.45,'power2.in');
-// four hours: the page catches fire from the edges in
-T(S.burn,{p:900},M.hours+.15,1.7,'power1.in');
-T(S.tx,{wet:.25},M.hours+1.4,.6);
-T(S.char,{r:0},M.rew+.02,M.clean-M.rew+.12,'power2.in');
-T(S.bake,{x:2200},M.bake-.55,.95,'power3.out');
-T(S.night,{y:2300},M.s5-.15,1.15,'power2.inOut');
-T(S.moon,{r:255,k:1},M.night-.05,1.5,'back.out(1.25)');
-T(S.moon,{cut:1.35},M.melt-.55,.8,'power2.inOut');
-T(S.moon,{r:2500},M.melt+.05,1.25,'power3.in');
-T(S.end,{a:1,y:0},M.melt+1.6,1.1,'none');T(S.end,{b:1},M.melt+2.4,.7,'power2.out');
-// the text dissolves into the colour just before each new sentence
-for(const m of ['s2','s3','s5']){tl.fromTo(S.tx,{out:0},{out:1,duration:.42,ease:'power2.in',immediateRender:false},M[m]-.42);tl.set(S.tx,{out:0},M[m])}
-tl.to(S.tx,{out:1,duration:.5,ease:'power2.in'},M.melt+.35);tl.set(S.tx,{out:0,wet:.3},M.melt+.95);
+// 1. salt: 900 grains fall and settle into a disc
+const GR=[...Array(900)].map((_,i)=>{const r=Math.sqrt((i+.5)/900)*290,a=i*2.39996;return{x:Math.cos(a)*r,y:Math.sin(a)*r,t:i<14?.5+i*.05:1.12+1.25*(i/900)**.8+rnd(i)*.12,r:rnd(i+5)*6,s:7+4*rnd(i+9),sx:(rnd(i+31)-.5)*150}});
+function salt(t){bg('#0E5A44');const g=io(2.72,3,t);for(const p of GR){const k=lin(p.t,p.t+.5,t);if(!k)continue;const b=bounce(0,1,k),x=960+mix(p.sx,p.x,out(0,1,k)),y=mix(-60,430+p.y,b);ctx.save();ctx.translate(x,y);ctx.rotate(p.r+(1-k)*7);const s=p.s*(1+g*2.2);ctx.fillStyle=C;ctx.fillRect(-s/2,-s/2,s,s);ctx.restore()}
+ L.salt.draw(t,{x:960,y:915,s:150,al:.5,col:C,early:1,ent:(m,G,s)=>{const k=bounce(0,.4,G.age);m.y-=(1-k)*260;m.a=lin(0,.05,G.age)}})}
 
-// ---- type: letters keep their identity through edits, so they slide instead of jumping
-const EV=SCORE.ev,SIZE=204,LEFT=112,TAU=.055;let nid=1;const track=[];
-{let prev=[],ids=[];for(let i=0;i<EV.length;i++){const[t,L]=EV[i],ni=L.map((s,r)=>{const p=prev[r]??'',q=ids[r]??[];let a=0;while(a<p.length&&a<s.length&&p[a]===s[a])a++;let b=0;while(b<p.length-a&&b<s.length-a&&p[p.length-1-b]===s[s.length-1-b])b++;
-  return [...s].map((_,k)=>k<a?q[k]:k>=s.length-b?q[p.length-(s.length-k)]:nid++)});
- const gl={};L.forEach((s,r)=>{const n={};for(const[g,c,x,pic]of SCORE.runs[s].g){const base=(pic?'p':'l')+ni[r][c],k=n[base]=(n[base]??-1)+1;gl[base+'_'+k]={g,x:x*SIZE,r,pic,k}}});
- const old=track[i-1],pt=old?.t;for(const id in gl){const o=old?.gl[id],G=gl[id];G.born=o?o.born:t+(G.pic?G.k*.07:0);G.x0=o?o.x+(o.x0-o.x)*Math.exp(-(t-pt)/TAU):G.x}
- const cx=SCORE.runs[L[EV[i][2]]].c[EV[i][3]]*SIZE,cr=EV[i][2];track.push({t,gl,cx,cr,c0:old&&old.cr===cr?old.cx+(old.c0-old.cx)*Math.exp(-(t-pt)/.03):cx,n:L.length});prev=L;ids=ni}}
-const P={};for(const n in SCORE.paths)P[n]=new Path2D(SCORE.paths[n]);
-const two=t=>t<M.s3||t>=M.clean;const base=(t,r)=>two(t)?[505,745][r]:905;
-const tc=new OffscreenCanvas(W,H),x=tc.getContext('2d',{willReadFrequently:true});
-const outBack=k=>{k=Math.min(1,Math.max(0,k));return 1+2.6*(k-1)**3+1.6*(k-1)**2};
-function glyph(n,px,py,s){x.save();x.translate(px,py);x.scale(s/U,-s/U);x.fill(P[n]);x.restore()}
-function line(s,px,py,z,a,rise=0){x.globalAlpha=a;for(const[g,,gx]of SCORE.runs[s].g)glyph(g,px+gx*z,py+rise,z);x.globalAlpha=1}
-function now(t){let i=track.length-1;while(i&&track[i].t>t)i--;return i}
-function drawText(t){x.clearRect(0,0,W,H);x.fillStyle='#fff';const i=now(t),K=track[i];
- if(t<M.melt+.85){const o=S.tx.out,mode=t<M.s2?'sink':t<M.s3?'rise':t<M.s5?'drop':'slide';const go=G=>{const d=Math.min(1,Math.max(0,o*1.7-(G.x/1700)*.7));return d*d};
-  for(const id in K.gl){const G=K.gl[id],e=t-G.born;if(e<0)continue;const q=o?go(G):0,A=1-q,px=LEFT+G.x+(G.x0-G.x)*Math.exp(-(t-K.t)/TAU)+(mode==='slide'?-q*500:0),py=base(t,G.r)+(mode==='rise'?-q*260:mode==='drop'?q*330:mode==='sink'?q*70:0);x.globalAlpha=A;if(A<=0)continue;
-   if(G.pic){const z=outBack(e/.38),mid=SIZE*.42,mx=SIZE*.36;x.save();x.translate(px+mx,py-mid);x.scale(z,z);x.rotate((1-Math.min(1,e/.38))*-.5);glyph(G.g,-mx,mid,SIZE);x.restore()}
-   else{const k=Math.min(1,e/.09);x.globalAlpha=A*(.35+.65*k);glyph(G.g,px,py+(1-k)*16,SIZE);x.globalAlpha=A}}
-  const idle=t-K.t;if(S.tx.out<.02&&(idle<.45||(idle*1.7)%1<.55)){const cx=LEFT+K.cx+(K.c0-K.cx)*Math.exp(-(t-K.t)/.03),by=base(t,K.cr);x.fillRect(cx+7,by-SIZE*.80,9,SIZE*1.0)}
-  x.globalAlpha=1}
- if(S.end.a>0){SCORE.runs['Mise Sans'].g.forEach(([g,,gx],i)=>{const k=Math.min(1,Math.max(0,S.end.a*1.9-i*.11)),e=1-(1-k)**3;x.globalAlpha=e;glyph(g,LEFT-8+gx*330,600+(1-e)*150,330)});x.globalAlpha=1;line('A font that reads recipes.',LEFT+6,735,84,S.end.b,(1-S.end.b)*24)}}
+// 2. cups, from above
+function cups(t){bg(RED);const m=io(3,3.6,t),X=mix(960,CUP[0],m),Y=mix(430,CUP[1],m),n=back(M.three-.05,M.three+.8,t,1.1)*(1-io(5.6,6.05,t)),R=mix(290,CUP[2],m),r=mix(R,R*.52,n),pour=out(M.one-.25,M.one+.5,t);
+ [[-.05,-1.0],[-1.02,.72],[.98,.72]].forEach(([a,b],i)=>{if(i&&n<=0)return;const x=X+a*R*.58*n+62*n,y=Y+b*R*.63*n,h=back(3.15,3.65,t);ctx.save();ctx.translate(x,y);ctx.rotate([-.6,1.75,.55][i]);ctx.fillStyle=C;ctx.beginPath();ctx.roundRect(r*.6,-r*.15,r*(.25+.55*h),r*.3,r*.15);ctx.fill();ctx.restore();
+  disc(x,y,r,C);disc(x,y,r*.86*sm(3,3.3,t),'#E9DDC4');const p=i?1:pour;disc(x,y,r*.86*p,YEL);const w=t*2.2+i*2;disc(x-r*(.22+.03*Math.cos(w))*p,y-r*(.25+.03*Math.sin(w))*p,r*.2*p,'#FFDD6E')});
+ L.cups.draw(t,{x:105,y:578,s:104,col:C})}
 
-// ---- the liquid
-const gl=document.getElementById('c').getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
-const FS=`#version 300 es
-precision highp float;out vec4 o;uniform sampler2D tx;uniform float t,flow,wet;uniform int n;
-uniform vec4 kind[4];uniform vec4 par[4];uniform vec3 c0[4],c1[4],c2[4],ink[4];
-float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-vec2 h2(vec2 p){float a=hash(p)*6.28318;return vec2(cos(a),sin(a));}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p),k=f*f*f*(f*(f*6.-15.)+10.);
- return .5+.78*mix(mix(dot(h2(i),f),dot(h2(i+vec2(1,0)),f-vec2(1,0)),k.x),mix(dot(h2(i+vec2(0,1)),f-vec2(0,1)),dot(h2(i+vec2(1,1)),f-vec2(1,1)),k.x),k.y);}
-mat2 R=mat2(.8,.6,-.6,.8);
-float fb(vec2 p){float a=vn(p);p=R*p*2.03+7.;a+=.32*vn(p);return a/1.32;}
-float silk(vec2 u,out vec2 a){a=vec2(fb(u*.8+vec2(0,flow*.3)),fb(u*.8+vec2(5.2,1.3-flow*.25)));vec2 q=u*vec2(.62,.95)+2.3*(a-.5);return fb(q+vec2(-flow*.2,flow*.26));}
-float field(int i,vec2 p,vec2 w){vec4 k=par[i];int z=int(kind[i].x);float f;
- if(z==0){f=k.x-p.y+w.x*kind[i].y+sin(p.x*.0042+t*1.1)*kind[i].y*.22;}
- else if(z==1){f=k.x-(1080.-p.y)+w.x*kind[i].y;}
- else if(z==2){vec2 d=p-k.xy;f=k.z-length(d)+(w.x)*min(k.z*.42,kind[i].y);}
- else if(z==3){vec2 d=p-vec2(960.,660.);float r=length(d),a=atan(d.x,d.y)/6.28318;a=a<0.?a+1.:a;float L=6.28318*max(r,1.);
-   float e=k.x*1.0-a,b=a;f=min(e,k.x>=1.?1.:b)*L+w.x*kind[i].y*smoothstep(0.,420.,r);if(k.x<1.&&a>.5)f=max(f,-(1.-a)*L);if(k.x>1.02)f=900.;}
- else if(z==5){vec2 c=vec2(560.,560.);float a=k.x-length(p-vec2(600.,650.)),b=k.y-length(p-vec2(960.,360.)),e=k.z-length(p-vec2(1330.,690.)),q=k.w-length(p-vec2(610.,580.));
-   float h=90.;f=h*log(exp(clamp(a/h,-30.,30.))+exp(clamp(b/h,-30.,30.))+exp(clamp(e/h,-30.,30.))+exp(clamp(q/h,-30.,30.)));f+=w.x*kind[i].y*.55;}
- else if(z==6){vec2 s=vec2(p.x+w.x*60.,p.y);float lick=1.-abs(vn(vec2(s.x*.0034,s.y*.0009-t*.5))-.5)*3.2;lick=lick*lick*.75+.5*vn(vec2(s.x*.008+4.,s.y*.002-t*.9));f=k.x-p.y+(lick-.72)*kind[i].y*1.15+w.x*50.;}
- else if(z==7){vec2 d=min(p,vec2(1920.,1080.)-p);float e=-60.*log(exp(-d.x/60.)+exp(-d.y/60.));f=k.x-e+w.x*kind[i].y+(vn(p/70.)-.5)*90.+(vn(p/19.)-.5)*26.;}
- else if(z==8){f=min(k.x-p.y+w.x*kind[i].y,k.y-p.x-p.y*.35+w.y*90.);}
- else if(z==9){f=k.x-(1080.-p.y)-(1920.-p.x)*.55+w.x*kind[i].y;}
- else{vec2 d=p-k.xy;float a=k.z-length(d),b=length(d-vec2(-k.z*k.w,k.z*k.w*.55))-k.z*.92;f=k.w>1.2?a:min(a,b);f+=w.x*min(kind[i].y,k.z*.35)*kind[i].z;}
- return f;}
-void main(){vec2 p=gl_FragCoord.xy;vec2 u=p/560.;
- // domain warping: noise pushed around by noise, which is what makes it pour
- vec2 a,z;float v=silk(u,a),e=.006;
- vec2 w=vec2((a.x-.5)*2.2+(v-.5)*.5,(a.y-.5)*2.);
- vec2 g=vec2(silk(u+vec2(e,0),z)-v,silk(u+vec2(0,e),z)-v)/e*.42;
- // paper: a still tooth and a few long fibres, lit from the top left
- float tooth=vn(p*.55)+.6*vn(p*.21+9.)-vn((p+vec2(-1.3,1.3))*.55)-.6*vn((p+vec2(-1.3,1.3))*.21+9.);
- float fib=vn(R*p*vec2(.012,.32)+3.)+vn(p*vec2(.34,.014)+8.)-1.;
- float torn=(vn(p*.10)-.5)*9.+(vn(p*.33)-.5)*5.;
- vec3 col=vec3(1.,.957,.863),ik=vec3(.09,.075,.055);
- for(int i=0;i<n;i++){float f=field(i,p,w);f+=torn*step(.5,abs(kind[i].x-3.))*.8;
-  // three fronts chase each other: pale lip, middle tone, then the body
-  float A=smoothstep(-.8,.8,f);
-  float band=kind[i].w;float m=smoothstep(-1.,1.,f-band*.5),d=smoothstep(-1.,1.,f-band*1.2);float rim=smoothstep(band*.5-16.,band*.5,f)*(1.-m)+smoothstep(band*1.2-18.,band*1.2,f)*(1.-d)*m;
-  // the marbling is cut from stacked sheets: a clean edge, and a soft shadow on the sheet below
-  float e1=.44,e2=.53,e3=.62,z=.010;float vv=v+torn*.00045;
-  float s0=smoothstep(.27,.40,vv),s1=smoothstep(e1-z,e1+z,vv),s2=smoothstep(.47,.59,vv),s3=smoothstep(e3-z,e3+z,vv);
-  vec3 body=mix(c0[i],mix(c0[i],c1[i],.5),s0);body=mix(body,c1[i],s1);body=mix(body,mix(c1[i],c2[i],.5),s2);body=mix(body,c2[i],s3);
-  float under=smoothstep(.385,e1,vv)*(1.-s1)+smoothstep(.565,e3,vv)*(1.-s3);
-  vec3 c=mix(c2[i],c1[i],m);c=mix(c,body,d);
-  float li=dot(normalize(vec3(-g,1.)),normalize(vec3(-.45,.6,.75)));
-  float dk=clamp((.75-li)*.5,0.,.28)+mix(.3*rim,.2*under,d);c=mix(c,c*(c0[i]*.92+.02),dk);c=mix(c,c2[i],clamp((li-.75)*.4,0.,.13));c+=pow(max(li,0.),40.)*.05*c2[i];
-  if(int(kind[i].x)==7){float h=smoothstep(-170.,-6.,f);col=mix(col,vec3(.36,.15,.04),h*h*.9*(1.-A));ik=mix(ik,vec3(1.,.957,.863),smoothstep(-60.,-30.,f));}
-  else col*=1.-.30*(1.-A)*exp(min(f,0.)*.075)*vec3(.75,.95,1.1);
-  col=mix(col,c,A);ik=mix(ik,ink[i],A);if(int(kind[i].x)==7){float g2=.5+.5*vn(p/23.+t*3.);col=mix(col,vec3(1.,.42,.06),exp(-abs(f-3.)*.16)*g2);col+=vec3(.55,.16,.01)*exp(-abs(f)*.028)*.45*g2;}}
- vec2 off=(w*vec2(9.,13.)+g*5.+vec2(sin(p.y*.006+t*1.7),sin(p.x*.0045+t*1.35))*vec2(3.,9.))*wet;
- float T=texture(tx,vec2(p.x+off.x,1080.-p.y+off.y)/vec2(1920.,1080.)).a;
- col*=1.+tooth*.085+fib*.034;
- col=mix(col,ik,T*(.965+.05*fib));
- col+=(hash(p+fract(t)*91.)-.5)*.012;
- o=vec4(col,1.);}`;
-const sh=(k,s)=>{const q=gl.createShader(k);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q};
-const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
-void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
-const loc=n=>gl.getUniformLocation(pr,n);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
-// how fast the liquid moves, added up over time so changes of speed never jump
-const RATE=[[0,.5],[M.cups,1.9],[M.s2+.9,.7],[M.high,1.8],[M.s3,1],[M.hours,2.4],[M.hours+1.6,.35],[M.rew,-3],[M.clean,.6],[M.s5,.8],[M.night,.45],[M.melt,1.3],[M.fin,.5]];
-const flow=t=>{let s=0;for(let i=0;i<RATE.length&&RATE[i][0]<t;i++)s+=(Math.min(t,RATE[i+1]?.[0]??1e9)-RATE[i][0])*RATE[i][1];return s+3};
-const picX=(t,k)=>{const K=track[now(t)];for(const id in K.gl)if(K.gl[id].pic)return LEFT+K.gl[id].x+SIZE*.36;return 400};
-function sheets(t){const L=[];// [kind,lobes,extra,band],[params],palette
- if(t<M.hours+1.9){if(S.blob.r>1)L.push([[2,150,0,34],[S.blob.x,H-S.blob.y,S.blob.r,0],pal('butter')]);
-  if(S.cup.a>1)L[0]=[[5,170,0,46],[S.cup.a,S.cup.b,S.cup.c,S.blob.r],pal('butter')];
-  if(t>M.low-.2)L.push([[6,230,0,64],[S.heat.y,0,0,0],S.heat.k<.5?pal('amber','orange',S.heat.k*2):pal('orange','red',S.heat.k*2-1)]);
-  if(S.wedge.a>0)L.push([[3,9,0,20],[S.wedge.a,0,0,0],pal('butter')]);
-  if(S.burn.p>-250)L.push([[7,190,0,20],[S.burn.p,0,0,0],pal('char')])}
- else if(t<M.clean+.2){const K=track[now(t)];L.push([[2,190,0,60],[LEFT+K.cx+12,H-540,S.char.r,0],pal('char')])}
- else{if(t<M.s5+1.05)L.push([[8,46,0,30],[S.bake.y,S.bake.x,0,0],pal('red','orange',.12)]);
-  if(t>M.s5-.2)L.push([[9,200,0,80],[S.night.y,0,0,0],pal('night')]);
-  if(S.moon.r>1){const k=S.moon.k,gx=picX(M.night+.01);L.push([[4,170,Math.min(1,Math.max(0,(S.moon.r-255)/500)),S.moon.r>300?90:10],[gx+(1530-gx)*k,H-(685+(300-685)*k-Math.sin(Math.PI*Math.min(1,k))*70),S.moon.r,S.moon.cut],pal('moon','butter',Math.min(1,Math.max(0,(S.moon.r-255)/900)))])}}
- return L.filter(l=>!(l[0][0]===2&&l[1][2]<1))}
-window.render=t=>{tl.time(t);drawText(t);const L=sheets(t).slice(-4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);
- gl.uniform1f(loc('t'),t);gl.uniform1f(loc('flow'),flow(t));gl.uniform1f(loc('wet'),S.tx.wet*.45+(t<M.s2?S.tx.out*7:0));gl.uniform1i(loc('n'),L.length);
- if(L.length){gl.uniform4fv(loc('kind'),L.flatMap(l=>l[0]));gl.uniform4fv(loc('par'),L.flatMap(l=>l[1]));['c0','c1','c2','ink'].forEach((c,j)=>gl.uniform3fv(loc(c),L.flatMap(l=>l[2].slice(j*3,j*3+3))))}
- gl.drawArrays(gl.TRIANGLES,0,3);gl.finish()};
-window.ready=Promise.resolve({DUR,M});
+// 3. butter melting in a pan, the sentence written round the rim
+function pan(t){bg('#FFB3C7');const m=io(6,6.55,t),X=mix(CUP[0],960,m),Y=540,R=mix(CUP[2],318,m),h=back(6.3,6.75,t),D='#2B2523';
+ ctx.fillStyle=D;ctx.beginPath();ctx.roundRect(X-44,Y+R-60,88,h*420,20);ctx.fill();disc(X,Y,R,D);disc(X,Y,R*.9,'#3B3330');const y0=1-io(6,6.4,t);if(y0>0){disc(X,Y,R*y0,C);disc(X,Y,R*.86*y0,YEL)}
+ const d=lin(6.6,6.95,t),q=sm(7.15,8.75,t),fall=1-(1-inn(0,1,d)),wob=sm(6.95,7.05,t)*(1-sm(7.05,7.5,t))*Math.sin((t-6.95)*32)*.06;
+ if(d>0){const z=mix(2.6,1,fall),a=-.35+q*.9;ctx.save();ctx.translate(X-30*(1-q),Y+10*(1-q));ctx.rotate(a);
+  const blob=(w,hh,sq,am,col)=>{ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<=120;i++){const u=i/120*Math.PI*2,c=Math.cos(u),s=Math.sin(u),e=2/sq,x=Math.sign(c)*Math.abs(c)**e*w,y=Math.sign(s)*Math.abs(s)**e*hh,k=1+am*(Math.sin(u*3+t*2)+.7*Math.sin(u*5-t*2.6)+.5*Math.sin(u*2+t));ctx.lineTo(x*k,y*k)}ctx.fill()};
+  if(d<1)ctx.globalAlpha=lin(0,.3,d);const am=.05*Math.sin(q*Math.PI);
+  if(q>0)blob(mix(120,262,q),mix(58,262,q**.7),mix(9,2,Math.min(1,q*2)),am,'#FFB81F');const s=1-sm(.45,1,q);if(s>0){blob(126*z*(1+wob)*s,60*z*(1-wob)*s,mix(12,3,q),am,YEL);blob(112*z*(1+wob)*s,46*z*(1-wob)*s,mix(12,3,q),am,'#FFE27A')}ctx.restore();
+  for(let i=0;i<34;i++){const b=8+rnd(i)*1.3,k=lin(b,b+.55,t);if(!k||k>=1)continue;const a=rnd(i+3)*7,r=Math.sqrt(rnd(i+8))*225;ctx.globalAlpha=1-k*k;disc(X+Math.cos(a)*r,Y+Math.sin(a)*r,(6+16*rnd(i+4))*out(0,1,k),'#FFE9A0');ctx.globalAlpha=1}}
+ const F=LN.pan.runs['Melt 1 stick of butter in a wide pan.'],s=94,r=372,A=F.w*s/r,a0=-Math.PI/2-A/2-.02,T=L.pan.at(t);
+ for(const G of T.L){const w=(BOX[G.g]?BOX[G.g][0]+BOX[G.g][2]:G.w)*s,a=a0+(F.g.find(g=>g[1]===G.c&&g[0]===G.g)[2]*s+w/2)/r,k=back(0,.4,G.age-(G.pic?.08:0),1.8),rr=r+(1-k)*150+30*0;if(k<=0)continue;ctx.save();ctx.translate(X,Y);ctx.rotate(a+Math.PI/2+(1-k)*.25);ctx.translate(-w/2,-rr);ctx.globalAlpha=cl(G.age/.1);ctx.scale(s/U,-s/U);ctx.fillStyle=K;ctx.fill(P[G.g]);ctx.restore()}}
+
+// 4. the burner, coming up like a sun
+function fire(t){const hi=sm(M.high-.05,M.high+.5,t),lo=sm(M.low,M.low+.5,t),X=960,Y=1090,up=back(9.6,10.1,t,1.1);bg(cm('#1D120E','#E8321A',hi));
+ if(hi>0)for(let i=6;i>=0;i--){const p=((t-M.high)*1.1+i/7*1)%1,r=560+p*1100;ctx.globalAlpha=hi*(1-p)*.5;ctx.strokeStyle='#FF7A1C';ctx.lineWidth=90*(1-p*.5);ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.stroke()}ctx.globalAlpha=1;
+ for(let i=5;i>=0;i--){const on=i<1?lo:i<2?Math.max(lo*.45,sm(M.high,M.high+.15,t)):sm(M.high+i*.07,M.high+.15+i*.07,t),fl=1+.02*Math.sin(t*13+i*1.7)*on;ctx.strokeStyle=cm('#3A2A22',['#FFF0B0','#FFD84A','#FFB01F','#FF8A1C','#FFB01F','#FFD84A'][i],on);ctx.lineWidth=i?66+on*hi*16:150;ctx.beginPath();ctx.arc(X,Y,Math.max(1,(i?100+i*92:40)*up*fl+hi*8*Math.sin(t*18-i)),0,7);ctx.stroke()}
+ L.fire.draw(t,{x:960,y:365,s:288,al:.5,col:C,map:(m,G)=>{const w=3+hi*13;m.y+=Math.sin(t*(4+hi*11)+G.x*2.1)*w;m.r+=Math.sin(t*(3+hi*9)+G.x*3)*.012*(1+hi*3)}})}
+
+// 5. the mixing bowl
+const spin=t=>{const f=M.fast-.05,a=Math.max(0,t-12.5),b=Math.max(0,t-f);return a*1.6+(b<.5?b*b*13:3.25+(b-.5)*13)};
+function mixer(t){bg('#2747FF');const e=out(12.6,13.2,t),z=io(15.15,15.55,t),X=mix(mix(2400,1350,e),BULB[0],z),Y=mix(385,BULB[1],z)-Math.sin(z*Math.PI)*60,R=mix(430,174,z),q=sm(M.fast-.05,M.fast+.5,t),a=-spin(t)-(1-e)*3;disc(X,Y,R,C);disc(X,Y,R*.93,'#FFE3EA');
+ iris(X,Y,R*.93,()=>{const n=5,tw=mix(1.5,3.1,q);for(let k=0;k<n;k++){ctx.fillStyle='#FF5C8A';ctx.beginPath();const N=44,f=(j,o)=>{const u=j/N,r=u*R*.95,h=a+k/n*Math.PI*2+o+tw*(1-u)**1.4*2.2+.06*Math.sin(u*14+t*9)*q;ctx.lineTo(X+Math.cos(h)*r,Y+Math.sin(h)*r)};for(let j=0;j<=N;j++)f(j,0);for(let j=N;j>=0;j--)f(j,Math.PI/n);ctx.fill()}disc(X,Y,R*.1,C)});
+ for(let i=0;i<60;i++){const b=M.fast+.2+rnd(i)*1.5,k=(t-b)/.75;if(k<0||k>1)continue;const g=rnd(i+7)*7,d=R+k*(420+500*rnd(i+2));disc(X+Math.cos(g+k*.5)*d,Y+Math.sin(g+k*.5)*d+k*k*260,(8+22*rnd(i+3))*(1-k*.6),i%3?'#FF5C8A':'#FFE3EA')}
+ const lean=-.32*q;L.mix.draw(t,{x:110,y:965,s:126,col:C,lean,map:(m,G,s)=>{m.kx=lean;m.x+=q*Math.sin(t*50+G.x*5)*2.5;if(G.pic)m.r+=q*Math.sin(t*40)*.06}})}
+
+const BULB=[1440,820];
+// 6. the oven: a bulb, and a very long tube
+function oven(t){const v=350*back(M.bake-.02,M.bake+1.15,t,.9),w=lin(0,350,v);bg(cms(['#BFE6F2','#FFE0A6','#FF9A4A'],w));const[X,Y]=BULB,k=1+.12*Math.sin(lin(18.05,18.45,t)*Math.PI),px=4.4,top=t<18.3?Y:mix(Y,430,sm(0,1,Math.min(1,v/90))),R=150*k,cam=v;
+ ctx.fillStyle=C;const tb=Y-(Y+200)*out(18.05,18.5,t);ctx.beginPath();ctx.roundRect(X-78,tb,156,Y-tb,78);ctx.fill();disc(X,Y,R+24*k,C);
+ ctx.save();ctx.font='600 58px Mise';ctx.textBaseline='middle';ctx.globalAlpha=sm(18.3,18.6,t);for(let d=0;d<=520;d+=10){const y=top-(d-cam)*px;if(y>Y-190||y<-40)continue;const b=d%50===0;ctx.fillStyle=K;ctx.fillRect(X+100,y-(b?5:2.5),b?64:32,b?10:5);if(b){ctx.fillStyle=d===350&&v>300?HOT:K;ctx.fillText(d,X+184,y+3)}}ctx.restore();
+ ctx.fillStyle=HOT;ctx.beginPath();ctx.roundRect(X-52,top,104,Y-top+10,[52,52,0,0]);ctx.fill();disc(X,Y,R*(1+.025*Math.sin(t*12)*w),HOT);disc(X-50*k,Y-48*k,24*k,'#FF9C82');
+ L.oven.draw(t,{x:105,y:600,s:138,col:K,pcol:HOT,ent:(m,G,s)=>{m.y+=(1-out(0,.35,G.age))*s*.7;m.a=lin(0,.12,G.age)}})}
+
+// 7. the clock, with the sentence across it
+const mins=t=>{let m=0;[[10,M.m10-.45],[15,M.m15-.05],[20,M.m20-.1],[45,M.m45-.05]].reduce((p,[to,at])=>{const n=(to-p)/5,g=to===45?.12:.17;for(let i=0;i<n;i++)m+=5*back(at+i*g,at+i*g+g*1.2,t,2.4);return to},0);return m};
+function clock(t){const X=960,Y=540,H0=M.hours-.1,m=t<H0-.25?mins(t):mix(45,60,inn(H0-.25,H0,t)),laps=4*(x=>x<.5?2*x*x*.9+.05*x*2:.5+(x-.5)*1.0)(lin(H0,H0+1.45,t)),hour=t>=H0,lp=Math.min(3,Math.floor(laps)),f=laps-lp,done=laps>=4;
+ const dk=[HOT,'#C4361A','#8A2B16','#562012','#241712'],tx=[C,C,C,C,C],out0=cm(YEL,'#7A3A1C',sm(H0+.5,H0+1.4,t)),R=470*back(20.75,21.2,t,1.6)*(1+.02*Math.sin(m/5*Math.PI*2)*(hour?0:1));
+ const base=hour?(done?dk[4]:dk[lp]):C,next=hour?dk[Math.min(4,lp+1)]:HOT,a=hour?(done?0:f):m/60,a1=-Math.PI/2+a*Math.PI*2;
+ const face=()=>ctx.arc(X,Y,R,0,7),wedge=()=>{ctx.moveTo(X,Y);ctx.arc(X,Y,R,-Math.PI/2,a1);ctx.closePath()};
+ const words=col=>L.clock.draw(t,{x:960,y:716,s:172,al:.5,col,ent:(m,G,s)=>{const d=/[0-9]/.test(G.g)||/^(one|two|four|five|zero)/.test(G.g);if(d){m.y-=(1-back(0,.28,G.age,1.6))*s*.8;m.a=lin(0,.1,G.age)}else m.a=lin(0,.08,G.age)}});
+ bg(out0);words(t<H0+.9?K:C);if(R<=1)return;
+ disc(X,Y,R,base);const ticks=c=>{if(!hour)for(let i=0;i<12;i++){const u=i/12*Math.PI*2-Math.PI/2,z=i%3?.9:.85;ctx.strokeStyle=c;ctx.lineWidth=i%3?7:15;ctx.beginPath();ctx.moveTo(X+Math.cos(u)*R*z,Y+Math.sin(u)*R*z);ctx.lineTo(X+Math.cos(u)*R*.95,Y+Math.sin(u)*R*.95);ctx.stroke()}};
+ iris(X,Y,R,()=>{ticks(K);words(hour?tx[done?4:lp]:K)});if(a>.0005)inside(wedge,()=>{ctx.fillStyle=next;ctx.fillRect(0,0,W,H);ticks(C);words(hour?tx[Math.min(4,lp+1)]:C)})}
+
+// 8. three days, three suns
+const DAY=[[28.25,.95],[29.2,.95],[30.15,1.5]];
+function sun(t){const G=740;let d=0;while(d<2&&t>=DAY[d+1][0])d++;const k=lin(DAY[d][0],DAY[d][0]+DAY[d][1],t),u=d<2?k:.5*out(0,1,k*1.15),h=t<DAY[0][0]?0:Math.sin(u*Math.PI),x=960-Math.cos(u*Math.PI)*640,y=G+170-h*560,R=165;
+ bg(cms(['#141A4A','#FF8A5C','#FFC58A','#7FD0F5','#5BC0F2'],h*1.05));for(let i=0;i<50;i++)disc(rnd(i)*W,rnd(i+60)*620,(2+3*rnd(i+9))*(1-lin(0,.35,h)),'#FFE9B0');
+ const drop=inn(27.45,28,t);if(drop<1)disc(960,540+drop*760,470*(1-.3*drop),'#241712');
+ if(t>=DAY[0][0]){ctx.fillStyle=cm('#FF9A3C','#FFE48A',h);for(let i=0;i<14;i++){ctx.save();ctx.translate(x,y);ctx.rotate(i/14*Math.PI*2+t*.9);ctx.beginPath();ctx.moveTo(R*1.1,-26);ctx.lineTo(R*(1.42+.05*Math.sin(t*9+i*2)),0);ctx.lineTo(R*1.1,26);ctx.fill();ctx.restore()}disc(x,y,R,YEL);ctx.save();ctx.font='600 190px Mise';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#E8641C';ctx.fillText(d+1,x,y+68);ctx.restore()}
+ const gy=mix(H+10,G,out(27.5,28,t)),lit=sm(0,.5,h),gr=cm('#0B3A2C','#1F8A5B',lit);ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,gy+26);ctx.quadraticCurveTo(960,gy-26,W,gy+26);ctx.lineTo(W,H);ctx.fill();
+ const base=915,s=146,Q={x:960,y:base,s,al:.5,caret:0};ctx.save();ctx.beginPath();ctx.rect(0,gy,W,H);ctx.clip();ctx.translate(0,base);ctx.transform(1,0,cl((960-x)/420,-1.6,1.6)*(h>0?1:0),-mix(1.25,.45,h),0,0);ctx.translate(0,-base);ctx.globalAlpha=lit;if(t>=DAY[0][0])L.sun.draw(t,{...Q,col:'#125C3C'});ctx.restore();
+ L.sun.draw(t,{...Q,caret:1,col:cm('#9FC7B4',C,lit),ent:(m,G)=>{m.sy=back(0,.3,G.age,2.5);m.y+=(1-m.sy)*-.0;m.a=lin(0,.05,G.age)}})}
+
+// 9. a whole recipe; the circle is the ball that bounces along it
+const PX=120,PS=89,PY=i=>222+i*172,PCOL=n=>/cup/.test(n)?RED:/tsp|tbsp/.test(n)?'#2747FF':/stick/.test(n)?'#F29A00':/flame|thermo/.test(n)?HOT:/clock|hours/.test(n)?'#0E5A44':'#3B3FA8';
+const HOP=[];PAGE.forEach((l,r)=>l.hops.forEach(([t,i],j)=>{const p=l.g.find(g=>g[3]&&g[1]===i),e=l.hops[j+1]?.[1]??1e9,b=p&&BOX[p[0]];HOP.push({t,r,i,e,pic:p?.[0],x:PX+(p?p[2]+(b[0]+b[2])/2:l.c[i]+.5)*PS,y:PY(r)-PS*.92-24})}));
+const ball=t=>{const s0=[960,350];let i=HOP.length-1;while(i>=0&&HOP[i].t>t)i--;if(i<0){const k=lin(31.5,HOP[0].t,t);return[mix(s0[0],HOP[0].x,k),mix(s0[1],HOP[0].y,k*k)-Math.sin(k*Math.PI)*140,mix(165,24,out(0,1,k)),9]}const a=HOP[i],b=HOP[i+1];if(!b)return[a.x,a.y,24,t-a.t];const k=(t-a.t)/(b.t-a.t),h=a.r===b.r?95:60;return[mix(a.x,b.x,k),mix(a.y,b.y,k)-4*h*k*(1-k),24,t-a.t]};
+function page(t){bg(C);PAGE.forEach((l,r)=>{const hs=HOP.filter(h=>h.r===r);for(const[g,c,x,p,w]of l.g){const h=hs.filter(h=>h.i<=c).pop(),age=t-h.t,k=lin(0,.1,age);const m={x:PX+x*PS,y:PY(r),r:0,z:1,a:1};
+   if(p){const j=l.g.filter(q=>q[3]&&q[1]===c&&q[2]<x).length,z=back(j*.05,j*.05+.35,age,2.6);if(!z)continue;m.z=z;put(g,m,PS,w,PCOL(g))}else{m.a=mix(.13*sm(31.6,32,t),1,k);m.y+=age>0?Math.sin(lin(0,.22,age)*Math.PI)*7:0;put(g,m,PS,w,K)}}});
+ for(const h of HOP){const k=lin(h.t,h.t+.5,t);if(h.pic&&k>0&&k<1){ctx.strokeStyle=PCOL(h.pic);ctx.globalAlpha=1-k;ctx.lineWidth=14*(1-k);ctx.beginPath();ctx.arc(h.x,PY(h.r)-PS*.36,PS*(.45+1.15*out(0,1,k)),0,7);ctx.stroke();ctx.globalAlpha=1}}
+ const[x,y,r,age]=ball(t),sq=1-.24*Math.exp(-age*30)*(r<30);ctx.fillStyle=cm(YEL,HOT,lin(31.5,31.9,t));ctx.beginPath();ctx.ellipse(x,y+r*(1-sq),r*(2-sq),r*sq,0,0,7);ctx.fill()}
+
+// 10. the moon
+const LB=HOP[HOP.length-1];
+function moon(t){bg(NAVY);const g=io(37.9,38.75,t),X=mix(LB.x,960,g),Y=mix(LB.y,395,g)-Math.sin(g*Math.PI)*120,R=mix(24,290,g),c=io(38.6,40.1,t);
+ for(let i=0;i<90;i++){const x=rnd(i)*W,y=rnd(i+99)*H,k=back(38.3+rnd(i+7)*1.4,38.7+rnd(i+7)*1.4,t,2);if(Math.hypot(x-960,y-395)<330||(y>700&&y<990&&x>200&&x<1720))continue;disc(x,y,(2+4*rnd(i+50))*k*(.75+.25*Math.sin(t*3+i)),'#FFE9B0')}
+ iris(X,Y,R,()=>{bg(cm(HOT,'#FFE9A8',g));disc(X-70,Y+90,44,'#F4D584');disc(X+20,Y+190,26,'#F4D584');disc(X-150,Y-40,24,'#F4D584');if(c>0&&t<41.3)disc(X+mix(2.15,.52,c)*R,Y-mix(.3,.2,c)*R,R*1.02,NAVY)});
+ L.moon.draw(t,{x:960,y:935,s:232,al:.5,col:'#FFF3D0',pcol:'#FFE08A',ent:(m,G)=>{const k=out(0,.9,G.age);m.a=k;m.y+=(1-k)*70},map:(m,G)=>{m.y+=Math.sin(t*1.6+G.x)*5}})}
+
+// 11. the circle is the dot on the i
+function title(t){bg(YEL);const s=350,y=590,F0=LN.mise.runs['Mise Sans'],F={w:F0.w,g:F0.g.map(g=>g[0]==='i'?['idotless',...g.slice(1)]:g)},x0=960-F.w*s/2;F.g.forEach(([g,c,x,p,w],i)=>{const a=t-41.45-i*.045,k=back(0,.5,a,1.5);if(a>0)put(g,{x:x0+x*s,y:y+(1-k)*300,r:(1-k)*.12,z:1,a:lin(0,.12,a)},s,w,K)});
+ const T=LN.tag.runs['A font that reads recipes.'],ts=88,tx=960-T.w*ts/2;for(const[g,c,x,p,w]of T.g){const a=t-42.35-c*.02,k=out(0,.4,a);if(a>0)put(g,{x:tx+x*ts,y:790+(1-k)*30,r:0,z:1,a:k},ts,w,K)}
+ const j=F.g[1],b=BOX.j,i=BOX.i,cx=x0+(j[2]+(b[0]+b[2])/2)*s,r=(i[2]-i[0])*s*.66,cy=y-(i[3]*s)+r*.75,k=bounce(41.75,42.75,t),sq=1-.25*Math.exp(-Math.max(0,t-42.25)*14)*(t>42.25);ctx.fillStyle=HOT;ctx.beginPath();ctx.ellipse(cx,mix(-120,cy,k)+r*(1-sq),r*(2-sq),r*sq,0,0,7);ctx.fill()}
+
+// how each scene takes over from the last: never the same way twice in a row
+const SC=[[0,salt],
+ [3,cups,(t,f)=>iris(960,430,mix(290,far(960,430),io(3,3.55,t)),f),.55],
+ [6,pan,(t,f)=>iris(CUP[0],540,mix(CUP[2],far(CUP[0],540),io(6,6.45,t)),f),.45],
+ [9.35,fire,(t,f)=>iris(960,540,mix(0,far(960,540),io(9.35,9.75,t)),f),.4],
+ [12.35,mixer,(t,f)=>iris(960,1090,far(960,1090)*io(12.35,12.8,t),f),.45],
+ [18.02,oven,(t,f)=>iris(...BULB,far(...BULB)*io(18.02,18.55,t),f),.53],
+ [20.35,clock,(t,f)=>{const y=k=>mix(3300,900,k);disc(960,y(io(20.35,20.8,t)),2150,HOT);iris(960,y(io(20.5,20.95,t)),2150,f)},.6],
+ [27.4,sun,(t,f)=>{ctx.globalAlpha=sm(27.4,27.75,t);f();ctx.globalAlpha=1},0],
+ [31.5,page,(t,f)=>inside(()=>ctx.rect(0,H*(1-out(31.5,31.95,t)),W,H),f),.45],
+ [37.9,moon,(t,f)=>iris(LB.x,LB.y,far(LB.x,LB.y)*io(37.9,38.4,t),f),.5],
+ [41.2,title,(t,f)=>iris(960,395,mix(290,far(960,395),io(41.2,41.65,t)),f),.45]];
+// 2.5 seconds, five beats, were cut out after the mixer: from here on the clock runs that much ahead
+const CUT=2.5,JOIN=15.52;
+window.render=t=>{if(t>=JOIN)t+=CUT;ctx.globalAlpha=1;let i=SC.length-1;while(SC[i][0]>t)i--;const[a,f,tr,d]=SC[i];if(tr&&t<a+d){SC[i-1][1](f===oven?t-CUT:t);tr(t,()=>f(t))}else f(t)};

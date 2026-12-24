@@ -1,9 +1,11 @@
 """Score and sound for the film, synthesised from the same marks that drive the picture."""
 import json,wave,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
-R=44100;m=json.load(open('meta.json'));M=m['M'];D=M['fin'];N=int(D*R);rng=np.random.default_rng(7)
+R=44100;m=json.load(open('meta.json'));M=m['M'];CUT=2.5;D=M['fin']-CUT;N=int(D*R);rng=np.random.default_rng(7)
 dry=np.zeros((N,2));wet=np.zeros((N,2));hz=lambda n:440*2**((n-69)/12)
 def add(s,t,g=1,pan=0,rev=.3):
+    if 15.4<=t<17.5:return            # the scene that was cut
+    if t>=17.5:t-=CUT
     i=int(t*R);
     if i<0:s=s[-i:];i=0
     s=s[:max(0,N-i)]
@@ -33,51 +35,96 @@ def blip(f,d=.13):# a drop
     t=np.arange(int(d*R))/R;return np.sin(2*np.pi*np.cumsum(f*(1+1.6*(t/d)**2))/R)*np.exp(-t*26)*np.minimum(1,t/.003)
 def tick(v):
     t=np.arange(int(.03*R))/R;return filt(rng.standard_normal(len(t)),'band',[1400*v,4200*v])*np.exp(-t*190)+.5*np.sin(2*np.pi*190*v*t)*np.exp(-t*120)
-for t,k in m['keys']:add(tick(rng.uniform(.85,1.15)*(1 if k=='k' else .8)),t,.17 if k=='k' else .11,rng.uniform(-.25,.25),.12)
 def chord(ns,t,g=.1):
     for i,n in enumerate(ns):add(key(n),t+i*.045,g,(-.5+i/len(ns)),.5)
-B=.6
-# colour by colour
-chord([65,69,72,76],M['tbsp'],.085)
-padat([53,60,64,67,69],M['cups'],4.4,.020,cut=1100);chord([53,60,65,69,72,76,79],M['cups'],.10)
-chord([62,65,69,72],M['low'],.085);padat([50,57,60,64],M['low'],1.5,.016)
-chord([60,64,67,71],M['med'],.095);padat([48,55,59,64],M['med'],2,.019,cut=1200)
-chord([57,64,69,72,76],M['high'],.11);padat([45,52,57,60,64],M['high'],2.3,.022,cut=1700)
-for k,n in(('ten',[65,69,72]),('twenty',[67,71,74]),('forty',[69,72,76])):chord(n,M[k],.1)
-padat([53,57,60],M['ten'],3.2,.016,cut=1200)
-# four hours: everything sinks
-t=np.arange(int(2.6*R))/R;f=hz(57)*2**(-t*.85);s=sum(np.sin(2*np.pi*np.cumsum(f*h)/R)/h for h in(1,2,3,1.5));add(filt(s*np.minimum(1,t/.2)*np.clip((2.6-t)/1.2,0,1),'low',700),M['hours'],.085,0,.6)
-padat([29,36],M['hours']+1.3,.9,.045,cut=220,a=.5,r=.25)
-rv=key(72,1.0)[::-1]+key(77,1.0)[::-1]+key(69,1.0)[::-1];add(rv,M['clean']-1.0,.10,0,.5);add(whoosh(1.0,300,3800,.92),M['rew']-.05,.14,0,.3)
-chord([65,72],M['clean'],.09);chord([64,69],M['clean']+1.8,.06)
-chord([57,60,65,69],M['bake'],.11);padat([41,53,57,60],M['bake'],1.9,.022,cut=1300)
-padat([46,53,57,62,65],M['s5'],3.6,.021,cut=800);
-for i,n in enumerate([77,81,84,89]):add(key(n,2.6),M['night']+i*.16,.05,.3-.2*i,.9)
-chord([53,60,65,69,72,76,79,84],M['melt']+1.65,.12);padat([41,53,60,64,67,69],M['melt']+.2,3.2,.024,cut=1500,a=1.1,r=1.0)
-# the pours
-for k,o,d,lo,hi,g,p in(('tbsp',-.1,.7,250,900,.06,.3),('cups',-.3,2.6,140,1500,.24,.62),('low',-.2,1.3,160,700,.09,.4),('med',-.2,1.4,170,1000,.13,.4),('high',-.2,1.7,180,2200,.2,.55),('ten',-.8,.8,400,1800,.08,.6),('twenty',-.15,.6,400,2000,.09,.5),('forty',-.15,.8,400,2200,.11,.5),('hours',-.1,2.4,120,900,.2,.35),('bake',-.4,1.2,180,1700,.2,.4),('s5',-.3,1.5,200,1300,.18,.45),('night',-.05,1.2,500,1600,.05,.5),('melt',-.1,1.9,130,1900,.25,.68)):
-    add(whoosh(d,lo,hi,p),M[k]+o,g,-.2,.3);add(whoosh(d,lo,hi*1.2,p),M[k]+o,g*.8,.4,.3)
-for k in range(46):
-    a,b=[(M['tbsp'],3),(M['cups']+.3,4.2),(M['low'],4.6)][k%3];add(blip(rng.uniform(260,900)),a+rng.uniform(0,b),rng.uniform(.012,.04),rng.uniform(-.8,.8),.4)
-# three cups, three pours; the clock's five-minute ticks; the page catching fire
-for i,n in enumerate((65,69,72)):add(key(n,1.6),M['cups']-.12+i*.3,.12,-.5+.5*i,.4);add(whoosh(.7,220,1300,.35),M['cups']-.15+i*.3,.11,-.6+.6*i,.3)
+
+for t,k in m['keys']:
+    if t<31.5 or t>38.2:add(tick(rng.uniform(.85,1.15)*(1 if k!='b' else .8)),t,.15 if k!='b' else .1,rng.uniform(-.25,.25),.12)
+B=.5
 def tock(v):
     t=np.arange(int(.09*R))/R;return np.sin(2*np.pi*1150*v*t)*np.exp(-t*75)+.5*np.sin(2*np.pi*2900*v*t)*np.exp(-t*150)
-for at,gap,c in((M['ten']-.6,.24,2),(M['twenty']-.1,.24,2),(M['forty']-.1,.15,5)):
-    for i in range(c):add(tock(1 if i%2 else .84),at+i*gap,.13,.2*(-1)**i,.35)
-n=int(2.2*R);c=np.zeros(n);k=rng.integers(0,n-400,170);k=k[rng.random(170)<np.interp(k/n,[0,.3,.75,1],[.3,1,.8,.05])]
-for q in k:c[q:q+300]+=rng.standard_normal(300)*np.exp(-np.arange(300)/rng.uniform(12,60))*rng.uniform(.2,1)
-add(filt(c,'high',900),M['hours']+.1,.13,.1,.12);add(whoosh(2.1,90,520,.6),M['hours']+.05,.24,0,.25)
-# pulse from the pour until time runs out
-t=np.arange(int(.35*R))/R;kick=np.sin(2*np.pi*np.cumsum(46+75*np.exp(-t*38))/R)*np.exp(-t*11);hat=filt(rng.standard_normal(int(.05*R)),'high',7000)*np.exp(-np.arange(int(.05*R))/R*90)
-q=M['cups']
-while q<M['hours']-.1:
-    add(kick,q,.26,0,.03);add(hat,q+B/2,.045,.3,.15);add(hat,q+B*.75,.02,-.3,.15);q+=B
-q=M['bake']
-while q<M['s5']-.1:add(kick,q,.24,0,.03);add(hat,q+B/2,.04,.3,.15);q+=B
+def pluck(n,d=.9):# marimba
+    t=np.arange(int(d*R))/R;f=hz(n);return (np.sin(2*np.pi*f*t)*np.exp(-t*7)+.35*np.sin(2*np.pi*f*3.93*t)*np.exp(-t*24))*np.minimum(1,t/.002)
+def bass(n,d=.42):
+    t=np.arange(int(d*R))/R;f=hz(n);return (np.sin(2*np.pi*f*t)+.3*np.sin(4*np.pi*f*t))*np.exp(-t*4)*np.minimum(1,t/.005)*np.clip((d-t)/.05,0,1)
+def glide(f,g=None):# a tone that follows a curve of pitches, one value a sample
+    p=np.cumsum(f)/R*2*np.pi;y=np.sin(p)+.3*np.sin(2*p);return y if g is None else y*g
+t=np.arange(int(.35*R))/R;kick=np.sin(2*np.pi*np.cumsum(46+75*np.exp(-t*38))/R)*np.exp(-t*11)
+def noise(d,k):return rng.standard_normal(int(d*R))*np.exp(-np.arange(int(d*R))/R*k)
+hat=filt(noise(.05,90),'high',7000);clap=filt(noise(.16,30),'band',[900,3200])
+# 1 salt: every grain
+x=np.zeros(int(3*R))
+for i in range(900):
+    a=int((1.55+1.25*(i/900)**.8+rng.uniform(0,.12) if i>13 else .95+i*.05)*R)
+    if a<len(x)-200:x[a:a+200]+=rng.standard_normal(200)*np.exp(-np.arange(200)/rng.uniform(8,30))*rng.uniform(.3,1)
+add(filt(x,'high',3500),0,.075,0,.15);chord([65,72,77],M['pinch'],.07);add(whoosh(.7,300,2600,.8),2.55,.13,0,.3)
+# 2 cups: one note, then three
+chord([53,60,65,69,72],3,.085);add(whoosh(.9,200,1100,.5),M['one']-.2,.16,.3,.3)
+for i,n in enumerate((69,72,77)):add(pluck(n),M['three']+i*.11,.2,-.3+.3*i,.4);add(whoosh(.5,220,1300,.4),M['three']-.1+i*.11,.09,-.4+.4*i,.3)
+for _ in range(14):add(blip(rng.uniform(300,900)),rng.uniform(3.6,5.6),rng.uniform(.01,.035),rng.uniform(-.6,.8),.4)
+# 3 pan: a plop, then the sizzle grows with the puddle
+t=np.arange(int(.3*R))/R;add(np.sin(2*np.pi*np.cumsum(170*np.exp(-t*9)+60)/R)*np.exp(-t*13),6.93,.42,0,.15);add(clap,6.95,.12,0,.2)
+n=int(2.9*R);e=np.interp(np.arange(n)/R,[0,.15,1.6,2.5,2.9],[0,.35,1,.8,0]);z=filt(rng.standard_normal(n),'high',5200)*e*.35
+for q in rng.integers(0,n-400,420):z[q:q+300]+=rng.standard_normal(300)*np.exp(-np.arange(300)/rng.uniform(8,40))*rng.uniform(.2,1.1)*e[q]
+add(filt(z,'high',1800),6.95,.085,.05,.12);chord([62,65,69,76],6,.08);chord([60,64,69,72],7.5,.07)
+# 4 burner
+add(whoosh(.6,120,700,.7),9.2,.22,0,.3);chord([50,57,62,65],9.75,.08);add(whoosh(1.0,120,600,.3),M['low'],.1,0,.3)
+for i,q in enumerate((57,62,65,69,74,77)):add(key(q),M['high']+i*.06,.085,-.5+.2*i,.5)
+n=int(1.6*R);e=np.interp(np.arange(n)/R,[0,.25,1.2,1.6],[0,1,.8,0]);add(filt(rng.standard_normal(n),'low',420)*e*(1+.35*np.sin(np.arange(n)/R*70)),M['high'],.2,0,.2);add(whoosh(.9,200,2600,.35),M['high']-.05,.2,0,.3)
+padat([38,50,57,62],M['high'],1.0,.024,cut=1500,a=.2,r=.4)
+# 5 mixer: the motor
+n=int(3*R);x=np.arange(n)/R+12.55;f=np.interp(x,[12.5,12.9,M['fast']-.05,M['fast']+.45,15.2,15.6],[40,98,98,220,226,90]);p=np.cumsum(f)/R*2*np.pi;g=np.interp(x,[12.55,12.8,M['fast'],M['fast']+.4,15.25,15.55],[0,.6,.6,1,1,0])
+y=sum(np.sin(h*p)/h for h in range(1,9))*(1+.3*np.sin(p/9));add(filt(y*g,'low',1500),12.55,.06,.2,.12);chord([58,65,70,74],12.5,.08);chord([60,67,72,76,79],M['fast'],.085)
+for i in range(16):add(blip(rng.uniform(500,1500),.09),M['fast']+.25+rng.uniform(0,1.2),.035,rng.uniform(-.9,.9),.3)
+# 6 into the oven
+add(whoosh(.75,250,3600,.9),17.55,.24,0,.3)
+# 7 the mercury climbs as the picture does
+n=int(1.5*R);x=np.arange(n)/R;v=np.clip(x/1.17,0,1);v=1+1.9*(v-1)**3+.9*(v-1)**2;add(filt(glide(220*2**(v*2),np.interp(x,[0,.05,1.0,1.5],[0,1,.7,0])),'low',2400),M['bake']-.02,.075,.35,.4)
+padat([53,57,60,64],18.1,1.9,.018,cut=1200);bell=np.sin(2*np.pi*hz(89)*np.arange(int(1.8*R))/R)*np.exp(-np.arange(int(1.8*R))/R*3.2);add(bell,M['bake']+1.12,.13,.3,.6);add(bell[::1]*0+np.sin(2*np.pi*hz(89)*2.76*np.arange(len(bell))/R)*np.exp(-np.arange(len(bell))/R*8),M['bake']+1.12,.05,.3,.5)
+add(whoosh(.8,150,2000,.6),20.3,.22,0,.3)
+# 8 the clock: a tock for every five minutes, then the hours burn
+for at,gap,c in((M['m10']-.45,.17,2),(M['m15']-.05,.17,1),(M['m20']-.1,.17,1),(M['m45']-.05,.12,5)):
+    for i in range(c):add(tock(1 if i%2 else .84),at+i*gap+.06,.17,.2*(-1)**i,.35)
+for k,q in(('m10',(65,69,72)),('m15',(67,70,74)),('m20',(69,72,76)),('m45',(72,76,79,84))):chord(q,M[k],.09)
+padat([53,57,60],20.9,3.7,.015,cut=1100)
+h=M['hours']-.1;t=np.arange(int(2.3*R))/R;f=hz(57)*2**(-t*.85);y=sum(np.sin(2*np.pi*np.cumsum(f*q)/R)/q for q in(1,2,3,1.5));add(filt(y*np.minimum(1,t/.2)*np.clip((2.3-t)/1.0,0,1),'low',700),h,.085,0,.6)
+for i in range(4):add(pluck(60-i*5),h+(i+1)*.36,.2,0,.5)
+add(whoosh(2.0,90,520,.6),h,.2,0,.25)
+# 9 three days: crickets, then a chord and a bird for every sunrise
+for a,b in((27.5,28.2),(29.02,29.3),(29.98,30.25)):
+    q=a
+    while q<b:
+        for i in range(3):t=np.arange(int(.022*R))/R;add(np.sin(2*np.pi*4300*t)*np.sin(np.pi*t/.022),q+i*.032,.022,.6*(-1)**i,.4)
+        q+=.21
+for d,(a,c) in enumerate(((28.25,[53,60,65,69]),(29.2,[55,62,67,70]),(30.15,[57,64,69,72,76]))):
+    chord(c,a+.1,.09);add(whoosh(.9,200,900,.45),a,.07,0,.4)
+    for i in range(3+d):
+        t=np.arange(int(.09*R))/R;add(np.sin(2*np.pi*np.cumsum(2500+900*np.sin(t*70+d)+i*160)/R)*np.sin(np.pi*t/.09),a+.42+i*.12,.03,.5-.3*d,.5)
+# 10 the ball plays the recipe
+tune=[65,72,69,77,72, 67,74,70,69,77,74, 69,81,77,76,72, 67,82,74,79, 65,77,72,81]
+hops=[k[0] for k in m['keys'] if k[1]=='w' and k[0]>31.9]
+for i,h in enumerate(hops):
+    q=tune[i%len(tune)];add(pluck(q),h,.2,-.4+.8*(i%5)/4,.35);add(pluck(q+12,.5),h,.05,.3,.4)
+for i,c in enumerate(([53,57,60,64],[55,58,62,65],[57,60,64,69],[55,58,62,67],[53,57,60,65],[60,64,67,72])):padat(c,32+i,1.0,.013,cut=1300,a=.05,r=.3)
+add(whoosh(.6,200,1700,.5),31.4,.18,0,.3)
+# 11 the moon
+add(whoosh(1.0,150,900,.5),37.8,.16,0,.5);padat([46,53,57,62,65],38.2,2.4,.022,cut=800)
+for i,q in enumerate([77,81,84,89,86,81]):add(key(q,2.6),38.6+i*.2,.045,.3-.12*i,.9)
+# 12 the title; the dot lands, bounces, lands
+chord([53,60,65,69,72,76,79,84],41.45,.11);padat([41,53,60,64,67,69],41.4,2.6,.022,cut=1500,a=.3,r=1.0);add(whoosh(.6,200,2200,.5),41.15,.2,0,.4)
+for a,g,q in((42.25,.34,81),(42.55,.18,81),(42.75,.09,81)):add(pluck(q,1.4),a,g,-.35,.6);add(blip(520,.09),a,g*.3,-.35,.3)
+# drums and bass, in and out so that no scene sits on the same groove
+for a,b,st,bl in((3,5.9,'k',(41,41,45,48)),(6,9.2,'h',(38,45,50,45)),(10,12.4,'kh',(38,38,38,45)),(12.5,15.3,'khh',(46,46,48,48)),(18.5,20.2,'h',(41,45,48,53)),(21,24.9,'kh',(41,41,43,45)),(28.5,31.3,'h',(41,43,45,45)),(32,37.6,'khh',(41,43,45,43,41,48))):
+    q=a;i=0
+    while q<b:
+        if 'k' in st:add(kick,q,.27,0,.03)
+        add(bass(bl[(i//2)%len(bl)] if len(bl)>4 else bl[i%4]),q+(B/2 if 'k' in st else 0),.13,0,.05)
+        if 'h' in st:add(hat,q+B/2,.045,.3,.15)
+        if 'hh' in st:add(hat,q+B/4,.02,-.3,.15);add(hat,q+B*.75,.025,-.3,.15)
+        q+=B;i+=1
 n=int(2.6*R);ir=rng.standard_normal((n,2))*np.exp(-np.arange(n)/R*2.6)[:,None];ir=np.stack([filt(ir[:,c],'low',4200) for c in(0,1)],1);ir/=np.sqrt((ir**2).sum(0))
 out=dry+np.stack([fftconvolve(wet[:,c],ir[:,c])[:N] for c in(0,1)],1)*.75
 f=np.ones(N);k=int(1.1*R);f[-k:]=np.linspace(1,0,k)**1.5;out*=f[:,None]
 out=np.tanh(out/np.abs(out).max()*2.1);out*=.88/np.abs(out).max()
 w=wave.open('sound.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(R);w.writeframes((out*32767).astype('<i2').tobytes())
-for k in range(0,int(D),2):print(k,round(20*np.log10(np.sqrt((out[k*R:(k+2)*R]**2).mean())+1e-9),1),end=' | ')
+

@@ -2,7 +2,7 @@
 
 ![Recipe steps typed in Mise Sans. As the words are typed, deleted and retyped, the clock, cups, flame and calendar change to match.](demo/demo.gif)
 
-[Watch the film](demo/film.mp4), 35 seconds with sound. `film/make.sh` rebuilds it (Playwright, ffmpeg, uharfbuzz, fonttools, numpy, scipy and GSAP).
+[Watch the film](demo/film.mp4), 43 seconds with sound. `film/make.sh` rebuilds it (Playwright, ffmpeg, uharfbuzz, fonttools, numpy and scipy).
 
 A font that reads recipes. A small neural network inside its OpenType tables finds the amounts, times, temperatures, heat levels and sizes in a line, sets them in bold and puts a small glyph in front. There is no JavaScript, and the text underneath stays plain.
 

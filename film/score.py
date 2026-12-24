@@ -1,76 +1,79 @@
-"""The typing: every keystroke, shaped by HarfBuzz in the real font. Writes score.js."""
+"""The typing: every line, keystroke by keystroke, shaped by HarfBuzz in the real font. Writes score.js and meta.json."""
 import json,random,re
-from shaper import shape,font,U
+from shaper import shape,U
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
-T=TTFont('../fonts/allo/MiseSans-Regular.ttf');GS=T.getGlyphSet();ORDER=T.getGlyphOrder()
-NAMES=open('../fonts/allo/MiseSans-Regular.ttf.names').read().split('\n')
-PIC=re.compile(r'clock\d+|hours\d+|night|thermo\d?|flame\d|(?:cup|tbsp|tsp)\d+')
-random.seed(3);ev=[];M={};keys=[];t=0.;L=[''];row=0;car=0
-def put(k=None):
-    ev.append([round(t,3),list(L),row,car])
-    if k:keys.append([round(t,3),k])
-def typ(s,d=.062):
-    global t,car,row
-    for c in s:
-        if c=='\n':L.insert(row+1,'');row+=1;car=0
-        else:L[row]=L[row][:car]+c+L[row][car:];car+=1
-        put('k');t+=d*random.uniform(.75,1.25)*(1.35 if c==' ' else 1)
-def back(n,d=.045):
-    global t,car,row
-    for _ in range(n):
-        if car==0:
-            if row==0:break
-            L.pop(row);row-=1;car=len(L[row])
-        else:L[row]=L[row][:car-1]+L[row][car:];car-=1
-        put('b');t+=d
-def at(r,c):
-    global row,car
-    row=r;car=c;put()
-def to(x):
-    global t
-    assert x>=t-.02,(x,t);t=x
-def mark(n):M[n]=round(t,3)
-def clear():
-    global L,row,car
-    L=[''];row=0;car=0;put()
-put();to(.35);typ('Add 1 tbsp');mark('tbsp');typ('\nof butter.')
-to(2.2);at(0,10);to(2.4);back(6);to(2.8);typ('3 cups',.07);mark('cups')
-to(6.3);mark('s2');clear();to(7.3);typ('Cook over\nlow');typ(' heat',.03);mark('low')
-to(9.2);at(1,3);to(9.3);back(3);typ('medium',.05);mark('med')
-to(11.0);back(6);typ('high',.055);mark('high')
-to(13.1);mark('s3');clear();to(13.25);typ('for 10 minutes.');mark('ten')
-to(15.0);at(0,6);back(2);typ('20',.08);mark('twenty')
-to(16.1);back(2);typ('45',.08);mark('forty')
-to(17.2);at(0,14);back(10,.028);typ('4 hours',.05);mark('hours')
-to(20.1);mark('rew');at(0,12);back(12,.075);mark('clean');clear()
-to(21.35);typ('Feeds 350');typ(' people.',.035);typ('\n');to(22.7);typ('Bake at 350°F.');mark('bake')
-to(25.8);mark('s5');clear();to(26.3);typ('Chill\novernight.');mark('night')
-to(29.5);mark('melt');to(34.6);mark('fin')
-runs={};paths={}
-def run(s):
-    if s in runs:return
-    if not s:runs[s]={'g':[],'c':[0]};return
-    r,x=shape(s);out=[]
-    if s[0] in 'lmh':                                    # the second half of "Cook over / low heat" is read with the first, as one sentence
-        p='Cook over ';q,X=shape(p+s);x0=min(v[2] for v in q if v[1]>=len(p));r=[(g,c-len(p),v-x0,w) for g,c,v,w in q if c>=len(p)];x=X-x0
+from fontTools.pens.boundsPen import BoundsPen
+F='../fonts/allo/MiseSans-Regular.ttf'
+T=TTFont(F);GS=T.getGlyphSet();ORDER=T.getGlyphOrder();NAMES=open(F+'.names').read().split('\n')
+PIC=re.compile(r'clock\d+|hours\d+|night|thermo\d?|flame\d|dial\d|grain\d|cal\d|(?:cup|tbsp|tsp|stick)\d+')
+random.seed(5);paths={};box={};keys=[];LN={};M={}
+def path(n):
+    if n not in paths:
+        g=ORDER[NAMES.index(n)];p=SVGPathPen(GS);GS[g].draw(p);paths[n]=p.getCommands();b=BoundsPen(GS);GS[g].draw(b)
+        if b.bounds and PIC.fullmatch(n):box[n]=[round(v/U,4) for v in b.bounds]
+def run(s,pre=''):
+    if not s:return {'g':[],'c':[0],'w':0}
+    r,x=shape(pre+s);k=len(pre);x0=min(v[2] for v in r if v[1]>=k);r=[(g,c-k,v-x0,w) for g,c,v,w in r if c>=k];x-=x0
+    out=[];first={}
     for g,cl,gx,adv in r:
-        i=int(g[3:]) if g.startswith('gid') else font.get_nominal_glyph(0) or 0
-        n=NAMES[i]
-        if n not in paths:
-            p=SVGPathPen(GS);GS[ORDER[i]].draw(p);paths[n]=p.getCommands()
-        if paths[n]:out.append([n,cl,round(gx/U,4),1 if PIC.fullmatch(n) else 0])
-    # where the caret stands after each letter
-    c=[0]*(len(s)+1);c[len(s)]=x/U
-    first={}
-    for g,cl,gx,adv in r:first.setdefault(cl,gx/U)
-    last=x/U
-    for i in range(len(s)-1,-1,-1):
-        last=first.get(i,last);c[i]=last
-    runs[s]={'g':out,'c':[round(v,4) for v in c]}
-for _,l,_,_ in ev:
-    for s in l:run(s)
-for s in('Mise Sans','A font that reads recipes.'):run(s)
-for s in('Add 1 tbsp','Add 3 cups','low heat','medium heat','high heat','for 10 minutes.','for 20 minutes.','for 45 minutes.','for 4 hours.','Feeds 350 people.','Bake at 350°F.','overnight.'):print(s,runs[s]['c'][-1],[g[0] for g in runs[s]['g'] if g[3]],[g[0] for g in runs[s]['g']][-3:])
-json.dump({'M':M,'keys':keys},open('meta.json','w'));print(M)
-open('score.js','w').write('const SCORE='+json.dumps({'U':U,'ev':ev,'runs':runs,'paths':paths,'M':M},separators=(',',':')))
+        n=NAMES[int(g[3:])] if g.startswith('gid') else NAMES[0];path(n);first.setdefault(cl,gx/U)
+        if paths[n]:out.append([n,cl,round(gx/U,4),1 if PIC.fullmatch(n) else 0,round(adv/U,4)])
+    c=[0]*(len(s)+1);last=c[-1]=x/U
+    for i in range(len(s)-1,-1,-1):last=first.get(i,last);c[i]=last
+    return {'g':out,'c':[round(v,4) for v in c],'w':round(x/U,4)}
+class Typed:
+    def __init__(s,name,pre=''):s.n=name;s.pre=pre;s.L='';s.car=0;s.ev=[];s.runs={};LN[name]=s
+    def put(s,k=None):
+        s.ev.append([round(s.t,3),s.L,s.car]);s.runs.setdefault(s.L,run(s.L,s.pre))
+        if k:keys.append([round(s.t,3),k])
+    def to(s,x):s.t=x if not hasattr(s,'t') else max(s.t,x);return s
+    def typ(s,x,d=.055):
+        for c in x:s.L=s.L[:s.car]+c+s.L[s.car:];s.car+=1;s.put('k');s.t+=d*random.uniform(.8,1.2)
+        return s
+    def word(s,x,k='w'):s.L=s.L[:s.car]+x+s.L[s.car:];s.car+=len(x);s.put(k);return s
+    def back(s,n,d=.045):
+        for _ in range(n):s.L=s.L[:s.car-1]+s.L[s.car:];s.car-=1;s.put('b');s.t+=d
+        return s
+    def at(s,c):s.car=c;s.put();return s
+    def mark(s,n):M[n]=round(s.t,3);return s
+# scene starts sit on a 120 bpm grid
+S=dict(salt=0,cups=3,pan=6,fire=9.5,mix=12.5,oven=18,clock=20.5,sun=27.5,page=31.5,moon=38,title=41.25,fin=45.25);M.update(S)
+a=Typed('salt').to(.35).typ('Just a pinc',.06).typ('h').mark('pinch').typ('.')
+a=Typed('cups').to(3.2).typ('Add 1 cup').mark('one').to(4.35).at(5).back(1).typ('3',.08).at(9).typ('s').mark('three')
+a=Typed('pan')
+for i,w in enumerate(['Melt ','1 stick ','of ','butter ','in ','a ','wide ','pan.']):a.to(6.25+[0,.25,.5,.75,1.25,1.5,1.75,2.][i]).word(w)
+M['stick']=6.5
+a=Typed('fire','Cook over ').to(9.75).typ('low heat',.05).mark('lowd').to(10.75).at(3).back(3).typ('high',.05).mark('high')
+M['low']=9.9
+a=Typed('mix').to(12.75).typ('Beat on low speed',.04).to(13.8).at(11).back(3,.04).typ('high',.045).mark('fast')
+a=Typed('oven').to(18.2).typ('Bake at 350',.05).mark('bake').typ('°F.',.05)
+a=Typed('clock').to(20.75).typ('for 10 minutes',.055).mark('m10')
+for n,x in (('15',22.),('20',22.75),('45',23.5)):
+    a.to(x).at(6)
+    if n=='15':a.back(1).typ('5',.05)
+    else:a.back(2).typ(n,.05)
+    a.mark('m'+n)
+a.to(24.75).at(14).back(10,.022).typ('4 hours',.05).mark('hours')
+a=Typed('sun').to(27.75).typ('Let it rest for 3 days.',.05).mark('days')
+a=Typed('moon').to(38.55).typ('Overnight',.09).mark('night').typ('.')
+for n,s in(('mise','Mise Sans'),('mise1','Mıse Sans'),('tag','A font that reads recipes.')):x=Typed(n);x.t=0;x.word(s,None)
+# the page: read line by line, the way a browser hands lines to a font. | marks where the ball lands, one eighth note each
+PAGE=['Whisk |3 cups |flour, |2 tbsp |sugar','and |1 tsp |salt. |Melt in |1 stick |of butter','over |low heat. |Stir, |pour and','bake at |350°F |for |45 minutes.','Rest for |1 hour, |then chill |overnight.']
+t=S['page']+.5;pg=[]
+for l in PAGE:
+    s=l.replace('|','');r=run(s);i=0;h=[]
+    for w in l.split('|'):h.append([round(t,3),i]);keys.append([round(t,3),'w']);i+=len(w);t+=.25
+    pg.append({**r,'hops':h,'s':s});print(s,r['w'],[g[0] for g in r['g'] if g[3]])
+M['ballend']=round(t-.25,3)
+for ch in 'iı':
+    n=NAMES[int(shape(ch)[0][0][0][3:])];b=BoundsPen(GS);GS[ORDER[NAMES.index(n)]].draw(b);box['i' if ch=='i' else 'j']=[v/U for v in b.bounds]
+print(M,box['i'],box['j'],LN['mise1'].runs['Mıse Sans']['g'][:3])
+for n,l in LN.items():
+    p=None
+    for tt,s,_ in l.ev:
+        q=[g[0] for g in l.runs[s]['g'] if g[3]]
+        if q!=p:print(n,tt,repr(s),q,l.runs[s]['w'])
+        p=q
+json.dump({'M':M,'keys':sorted(keys)},open('meta.json','w'))
+open('score.js','w').write('const LN='+json.dumps({n:{'ev':l.ev,'runs':l.runs} for n,l in LN.items()})+',PAGE='+json.dumps(pg)+',PATHS='+json.dumps(paths)+',BOX='+json.dumps(box)+',M='+json.dumps(M)+',U='+str(U))
