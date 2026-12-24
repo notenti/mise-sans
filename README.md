@@ -1,5 +1,7 @@
 # Mise Sans
 
+**[Try it at mise.nateotenti.com](https://mise.nateotenti.com)**
+
 ![Recipe steps typed in Mise Sans. As the words are typed, deleted and retyped, the clock, cups, flame and calendar change to match.](demo/demo.gif)
 
 [Watch the film](demo/film.mp4), 48 seconds with sound. `film/make.sh` rebuilds it (Playwright, ffmpeg, uharfbuzz, fonttools, numpy, scipy, mido, FluidSynth with the FluidR3 sounds, and the Liberation, Charter, Inter and JetBrains Mono fonts for the opening).
@@ -30,7 +32,7 @@ Everything is on by default, as contextual alternates (`calt`): the network, whi
 
 Browsers hand the font one printed line at a time, so words that wrap apart are read apart. Put a no-break space between a number and its unit, and a no-break hyphen (U+2011) in ranges. Keep a step as one plain run of text, with no tags inside, and leave letter-spacing at 0.
 
-`index.html` is a page to try it on: type or paste a recipe. Serve this folder and open it. `site.sh` collects what goes online, and `card.html` is the picture shown with links to it. `node demo/record.cjs` makes the GIF above and `demo/demo.mp4`. The page is live at [mise.nateotenti.com](https://mise.nateotenti.com). Cloudflare Pages runs `site.sh dist` and publishes `dist` on each push to `main`.
+`index.html` is a page to try it on: type or paste a recipe. Serve this folder and open it. `site.sh` collects what goes online, and `card.html` is the picture shown with links to it. `node demo/record.cjs` makes the GIF above and `demo/demo.mp4`. Cloudflare Pages runs `site.sh dist` and publishes `dist` on each push to `main`.
 
 ## Build
 
@@ -57,7 +59,7 @@ Version 0.19 scores the same on both sets of letters:
 | Lines where nothing should | 525 of 568 |
 | Spellings in the terms table (111 terms) | 638 of 667 |
 
-Typed key by key, a glyph changes its mind 0.48 times a line. Pages have been looked at in Chromium only.
+Typed key by key, a glyph changes its mind 0.48 times a line. Web pages have been checked in Chromium only. On a Mac, installing the font is enough for TextEdit. Google Docs doesn't take outside fonts.
 
 `tests/terms.py` is the specification: every term, its spellings and its glyph. Never train on `tests/lines.json` or on the sentences in `terms.py`. If the wrong thing is bold, add training examples. Do not add word lists or matching rules to the font.
 
