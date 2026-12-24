@@ -2,9 +2,7 @@
 
 **[Try it at mise.nateotenti.com](https://mise.nateotenti.com)**
 
-[![The film. A recipe in a document switches to Mise Sans, then a sentence is typed in each scene, and its cups, spoons, flames, clocks and moon come to life.](demo/film.webp)](https://mise.nateotenti.com/film.mp4)
-
-[Watch it with sound](https://mise.nateotenti.com/film.mp4), 48 seconds.
+![The film. A recipe in a document switches to Mise Sans, then a sentence is typed in each scene, and its cups, spoons, flames, clocks and moon come to life.](demo/film.webp)
 
 A font for recipes. A small neural network inside its OpenType tables finds the amounts, times, temperatures, heat levels and sizes in a line, sets them in bold and puts a small glyph in front. There is no JavaScript, and the text underneath stays plain.
 
