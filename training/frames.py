@@ -373,7 +373,7 @@ Wait for the N NOUN.'''.split('\n')
 B |= dict(TV=TIMES, NOUN=NOUNS,LV='low,medium,medium-high,medium-low,high',ADJ='large,small,medium,ripe,fresh,big,whole,peeled,cold,firm,medium-size,chopped,diced,softened,beaten,extra-large', VERB='Add,Stir in,Mix,Whisk in,Use,Toss in,Fold in,Pour in,Measure,Beat in,Combine,Crack in,Blend,Chop,Slice,Mince,Peel,Top with,Finish with,Melt,Grate,Drain',
  DEC='1.5,2.5,0.5,14.5,1.25,3.5,2.25,15.5', BIG='50,75,100,120,150,200,250,300,350,400,450,500,750,800', KEEP='Chill,Rest,Marinate,Freeze,Refrigerate,Soak,Let rise,Store,Keep,Brine,Cool,Leave,Proof,Dry,Let stand,Cure',
  COOK='Bake,Simmer,Boil,Roast,Fry,Broil,Steam,Cook,Sear,Grill,Toast,Braise,Knead,Microwave,Poach,Sauté,Warm,Brown', DEG='300,325,350,375,400,425,450,475,500,350,375', IN='125,130,135,140,145,155,160,165,170,190,200,205',
- TURN='Set,Reduce,Lower,Turn,Raise,Increase,Drop,Bring,Adjust,Reduce,Lower', TURNL='set,reduce,lower,turn,raise,increase,drop,bring,adjust,reduce,lower', HOB='heat,flame,burner', HOW='down,up,back down,back up,down,up',
+ TURN='Set,Reduce,Lower,Turn,Raise,Increase,Drop,Bring,Adjust,Reduce,Lower', TURNL='set,reduce,lower,turn,raise,increase,drop,bring,adjust,reduce,lower', HOB='heat,flame,burner,heat,flame,burner,stove', HOW='down,up,back down,back up,down,up',
  ROLLS='cookies,rolls,muffins,servings,pancakes,buns,loaves,cups,dumplings,squares', AFEW='a few,several,a couple of,some,a couple')
 # The same level is a flame after "heat" and a dial after "mixer" or "speed". The network has to remember which one it was across
 # "to medium-low", so these pairs get a share of every batch to themselves (train.py).
@@ -396,7 +396,20 @@ COOK the FOOD CUE, about NT, then TURNL the heat to {h:LV}.
 Bring to {h:a SIM}, then TURNL heat to {h:LV} and cover.
 Bring the LQ to {h:a SIM}, TURNL the HOB to {h:LV} and cook for NT.
 Once it bubbles, TURNL the HOB HOW to {h:LV heat}.
-When the FOOD is ready, TURNL the HOB HOW to {h:LV}.'''.split('\n')
+When the FOOD is ready, TURNL the HOB HOW to {h:LV}.
+COOK the FOOD over {h:LV}, turning often, NT.
+TURN the flame to {h:LV} before the LQ catches.
+Keep the HOB on {h:LV} and COOK the FOOD.
+TURN the HOB from {h:LV} to {h:LV}.
+Heat the wok on {h:LV} for NT.
+Put the wok on {h:LV} and COOK the FOOD.
+With the wok still on {h:LV}, add the FOOD.
+Keep the HOB at {h:LV} or {h:LV} until the FOOD is ready.
+Leave the VES on the stove over {h:LV} for NT.
+With the HOB on {h:LV}, add the FOOD.
+Whisk the LQ in a pan over {h:LV} CUE.
+Beat the FOOD, then cook in a skillet over {h:LV} for NT.
+Heat the skillet on {h:LV} for NT.'''.split('\n')
 MACHINE = '''With the mixer on {h:LV}, pour in the LQ.
 Beat the FOOD and FOOD on {h:LV} CUE.
 Mix on {h:LV speed} for NT.
@@ -411,7 +424,28 @@ TURN the mixer speed to {h:LV}. Pour in the LQ.
 TURN the speed to {h:LV}.
 TURN the speed to {h:LV} and pour in the LQ.
 TURN speed to {h:LV} and mix CUE, about NT.
-Beat the FOOD for NT, then TURNL the speed to {h:LV}.'''.split('\n')
+Beat the FOOD for NT, then TURNL the speed to {h:LV}.
+Keep the mixer on {h:LV} or {h:LV}.
+Keep the mixer at {h:LV} and add the FOOD.
+Blend the FOOD on {h:LV} for NT.
+Blend on {h:LV} CUE.
+Knead on {h:LV} for NT.
+Whip the LQ on {h:LV} CUE.
+Pulse the FOOD, then blend on {h:LV} for NT.
+Microwave the FOOD on {h:LV} for NT.
+Start the blender on {h:LV} and work up to {h:LV}.
+Take the FOOD off the heat, then beat on {h:LV} for NT.
+Pour the hot LQ into the bowl with the mixer on {h:LV}.'''.split('\n')
+# Nothing here says stove or machine; x.unsure() turns these into the class that gets no picture.
+EITHER = '''TURN to {h:LV} and add the FOOD.
+TURN to {h:LV}.
+TURN it HOW to {h:LV} for NT.
+Then TURNL to {h:LV}, add the FOOD and keep going for NT.
+Keep it on {h:LV} for NT.
+Start on {h:LV}, then go up to {h:LV} after NT.
+Add the FOOD on {h:LV}.
+Cook on {h:LV} for NT.
+{h:LV}, about NT, CUE.'''.split('\n')
 KEYS = sorted(B, key=len, reverse=True); V = {k: v if isinstance(v, list) else re.split(r',(?![^{]*\})', v) for k, v in B.items()}
 def fill(f, rng):
     for _ in range(4):
@@ -427,7 +461,7 @@ def make(n, rng):
 def levels(n, rng):
     out = []
     for _ in range(n):
-        s = [rng.choice(rng.choice((STOVE, MACHINE)))] + [rng.choice(F) for _ in range(rng.choice((0, 0, 1, 2)))]; rng.shuffle(s)
+        s = [rng.choice(rng.choice((STOVE, STOVE, MACHINE, MACHINE, EITHER)))] + [rng.choice(F) for _ in range(rng.choice((0, 0, 1, 2)))]; rng.shuffle(s)
         out.append(' '.join(fill(l, rng) for l in s))
     return out
 if __name__ == '__main__': print('\n'.join(make(40, random.Random(1))))
