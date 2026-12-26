@@ -41,8 +41,10 @@ def expect(p,kind,where=None):
         if u=='s':return ['clock1'] if not g(r'min') else None
         if u[0]=='h':
             if 0<n<1:return ['clock%d'%max(1,round(n*60))]
+            z=re.search(r'h(?:(?:ou)?rs?)?\.? ?(?:and )?(\d\d?) ?(?:m|$)',p)          # 1 hour 45 minutes
+            if z:n=int(n)+int(z[1])/60
             q=int(n*4+.5)/4;return ['hours'+(('%g'%q).replace('.','') if q<11 else '%d'%min(12,int(n)))]
-        if u.startswith('min') or u=='m':return ['clock%d'%max(1,min(60,int(n)))] if n<80 else ['hours15' if n<110 else 'hours2' if n<140 else 'hours25' if n<170 else 'hours3' if n<200 else 'hours4']
+        if u.startswith('min') or u=='m':return ['clock%d'%max(1,min(60,int(n)))] if n<68 else ['hours4'] if n>199 else ['hours'+('%g'%(int(n/15+.5)/4)).replace('.','')]
         if u.startswith('w'):return ['cal7' if n==1 else 'cal8']
         if u.startswith(('mo','fo')):return ['cal8']
         return ['cal%d'%min(8,int(n))]
