@@ -10,8 +10,8 @@ It comes on two sets of letters, with the same network and the same glyphs:
 
 | | Files | Web font |
 | --- | --- | --- |
-| Mise Sans, based on [Allo](https://joshpuckett.me) | `fonts/allo` | 248 KB |
-| Mise Sans Geist, based on [Geist](https://github.com/vercel/geist-font) | `fonts/geist` | 231 KB |
+| Mise Sans, based on [Allo](https://joshpuckett.me) | `fonts/allo` | 255 KB |
+| Mise Sans Geist, based on [Geist](https://github.com/vercel/geist-font) | `fonts/geist` | 239 KB |
 
 ## A recipe set in it
 
@@ -43,6 +43,8 @@ python3 build.py allo      # or geist; writes to fonts/, about 20 seconds
 
 `reader.npz` is the trained network and `reader.py` turns it into font tables. `build.py` draws the glyphs and sets the numbers. The network alone decides what is bold. Inside a phrase it found, the digits and the unit choose the glyph.
 
+`level.npz` is a second, tiny network (3 KB). It only says whether a heat level belongs to a stove, to a machine, or that the line doesn't tell. Then the words stay bold and get no glyph, because a flame on a mixer is worse than no flame.
+
 ## Test
 
 ```sh
@@ -52,22 +54,25 @@ python3 tests/amounts_test.py fonts/allo/MiseSans-Regular.ttf
 python3 tests/typing_test.py fonts/allo/MiseSans-Regular.ttf
 python3 tests/heat_test.py fonts/allo/MiseSans-Regular.ttf
 python3 tests/said_test.py fonts/allo/MiseSans-Regular.ttf
+python3 tests/mislead_test.py fonts/allo/MiseSans-Regular.ttf
 ```
 
 Version 0.22 scores the same on both sets of letters:
 
 | Test | Right |
 | --- | ---: |
-| Lines where something should highlight | 728 of 853 |
+| Lines where something should highlight | 733 of 853 |
 | Lines where nothing should | 537 of 568 |
 | Spellings in the terms table (111 terms) | 651 of 675 |
-| Heat levels: a flame on the stove, a dial on a machine | 95 of 105 |
+| Heat levels: a flame on the stove, a dial on a machine | 105 of 105 |
 
 `amounts_test.py` tries every part of a whole (1.6 cups, 3/8 tsp, 1.75 hours) with every measure that fills, and all of them draw the right pictures. Cups, spoons, pints, quarts, gallons and sticks fill to the nearest tenth, quarter or third. Hours go to the nearest quarter.
 
 `said_test.py` tries about 6,500 amounts and waits that take several numbers or are written in words ("1 and a half cups", "1-1/2 cups", "1 hour 45 minutes"). A missing picture is counted and a wrong one fails: 0.22 draws 5,951 right, leaves 579 without a picture and gets none wrong.
 
-Typed key by key, a glyph changes its mind 0.40 times a line. Web pages have been checked in Chromium only. On a Mac, installing the font is enough for TextEdit. Google Docs doesn't take outside fonts.
+`mislead_test.py` asks one thing: does a glyph ever contradict the words? It fails on a single wrong glyph. Don't train on its sentences, and don't choose between networks with them. `.github/workflows/test.yml` runs it with `heat_test.py`, `said_test.py` and `amounts_test.py` on every pull request.
+
+Typed key by key, a glyph changes its mind 0.38 times a line. Web pages have been checked in Chromium only. On a Mac, installing the font is enough for TextEdit. Google Docs doesn't take outside fonts.
 
 `tests/terms.py` is the specification: every term, its spellings and its glyph. Never train on `tests/lines.json` or on the sentences in `terms.py`. If the wrong thing is bold, add training examples. Do not add word lists or matching rules to the font.
 
@@ -86,7 +91,11 @@ python3 alias.py trimmed.npz ../reader.npz                     # half-typed unit
 
 Runs from the same network each get a few different lines wrong. `average.py out.pkl a.pkl b.pkl` takes the mean of several, which gets fewer wrong; 0.21 is the mean of three.
 
-"Reduce heat to medium-low" and "reduce speed to medium-low" need different pictures, and the network has to remember which it read. `levels` in `frames.py` writes such pairs, and `train.py` gives them a share of every batch.
+"Reduce heat to medium-low" and "reduce speed to medium-low" need different pictures, and the network has to remember which it read. `levels` in `frames.py` writes such pairs, and `train.py` gives them a share of every batch. The second network learns only that:
+
+```sh
+python3 level.py 3000 ../level.npz 3     # the last number is the seed; try a few, about three minutes each
+```
 
 ## License
 

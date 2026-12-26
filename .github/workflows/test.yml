@@ -1,0 +1,18 @@
+# A glyph that contradicts the words stops the pull request
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  misleading:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install uharfbuzz
+      - run: |
+          for font in fonts/allo/MiseSans-Regular.ttf fonts/geist/MiseSansGeist-Regular.ttf; do
+            for t in mislead heat said amounts; do echo "$font $t"; python3 tests/${t}_test.py $font; done
+          done

@@ -17,6 +17,8 @@ def number(p):
     if re.match(r'(a|one) third of a ',q):return 1/3
     if re.match(r'two[- ]thirds of a ',q):return 2/3
     if re.match(r'an? (\w+ )and a half',q):return 1.5
+    m=re.match(r'(\d+|[a-z]+) and (?:a|one)[- ]half ',q)
+    if m and (m[1].isdigit() or m[1] in W):return (int(m[1]) if m[1].isdigit() else W[m[1]])+.5
     if re.match(r'a couple( of)? ',q):return 2
     if re.match(r'a few ',q):return 3
     if q.startswith('several '):return 5

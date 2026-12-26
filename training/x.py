@@ -115,7 +115,24 @@ def kinds(y,x):
         i=j
 def stove(x):
     """The words before a level say it is the stove's: "reduce the heat to", "turn the burner down to". What comes later in the sentence ("... and whisk in the cream") doesn't matter."""
-    x=[w for w in x if w not in('back','down','up','right','all','the','way','just')];return x[-1:]==['to'] and x[-2:-1] in(['heat'],['flame'],['burner'])
+    x=[w for w in x if w not in('back','down','up','right','all','the','way','just')];return x[-1:]==['to'] and x[-2:-1] in(['heat'],['flame'],['burner'],['stove'])
+FIRE=set('heat heats heated flame burner burners stove stovetop hob simmer simmers simmering boil boiling skillet pan saucepan pot wok griddle stockpot dutch sear searing fry frying saute sauteing sauteed brown browning grill grilling broil broiler braise poach'.split())
+GEAR=set('slow speed mixer beaters beater paddle attachment beat beating whip whipping knead kneading blend blender blending processor pulse mix mixing machine cooker cookers pressure microwave instant setting power whirl hook'.split())
+LEVEL={'low','medium','high'}
+def unsure(x,y):
+    """A level whose line doesn't say what it belongs to, as when a page cuts "reduce the heat to / medium, stirring" in two: 9, bold with no picture. Guessing would put a flame on a mixer.
+    A clue has to stand in the same sentence."""
+    y=list(y);i=0
+    while i<len(y):
+        j=i
+        while j<len(y) and y[j]==y[i]:j+=1
+        if y[i] in(3,8) and any(w in LEVEL for w in x[i:j]) and not any(w[0] in '#½' for w in x[i:j]):
+            a=i;b=j                                      # one sentence: the memory is small, and what an earlier sentence was about is the first thing it loses
+            while a and x[a-1] not in '.;':a-=1
+            while b<len(x) and x[b] not in '.;':b+=1
+            if not(any(w in(FIRE if y[i]==3 else GEAR) for w in x[a:b]) or y[i]==3 and x[i-1:i]==['over']):y[i:j]=[9]*(j-i)
+        i=j
+    return y
 MIX={'mixer','beaters','machine','whirl','run','beat','beating','paddle','whisk','knead','kneading','blender','blend','processor','hook','whip','whipping','cream','attachment','mix','instant','manual','slow','cooker','microwave','cookers'}
 def split(ps):
     for x,y in ps:kinds(y,x)

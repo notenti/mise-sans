@@ -247,9 +247,9 @@ add('gapafter', TTGlyphPen(None).glyph(), UPM * .15)
 for p_ in ('pint1', 'quart1', 'gal1', 'beaker', 'scale', 'stick1', 'can', 'jar', 'packet', 'grain4', 'grain6', 'grain2', 'drop1', 'drop3', 'cup1', 'tbsp1', 'tsp1', 'cal1', 'cal7', 'cal8'): add(f'sign_{p_}', TTGlyphPen(None).glyph(), 0)
 KIT = ('cup', 'tbsp', 'tsp', 'pint', 'quart', 'gal', 'stick')          # what can be partly full
 for u in KIT: add(f'part_{u}', TTGlyphPen(None).glyph(), 0)
-NET = reader.load(npz)
-assert not set(reader.names(NET)) & set(order), 'glyph name already taken'
-for n in reader.names(NET): add(n, TTGlyphPen(None).glyph(), 0)
+NET = reader.load(npz); LEVEL = reader.load(os.path.join(HERE, 'level.npz'))
+assert not set(reader.names(NET) + reader.names(LEVEL, 1000)) & set(order), 'glyph name already taken'
+for n in reader.names(NET) + reader.names(LEVEL, 1000): add(n, TTGlyphPen(None).glyph(), 0)
 font.setGlyphOrder(order); glyf.glyphOrder = order; font['maxp'].numGlyphs = len(order)
 
 # ---- the new glyphs kern like the letters they came from
@@ -335,7 +335,13 @@ def once(s, first):                                     # one picture per range:
     any_ = cls(sorted({g for g in have if re.fullmatch(f'(space|{nb})(\\.[bth])?', g)}))
     dots = cls(f'{dot_}.{x}' for x in 'bth'); nums = cls(sorted({f'{g}.{x}' for g in NUM for x in 'bth'} & have))
     return (f"  ignore sub {dots} {first}'; ignore sub {nums} {dots}'; ignore sub {nums} {styles(':')} {first}'; ignore sub {LA} {dot_}.{s}';\n" if s in 'bth' else '') + ''.join(f"  ignore sub {b} {first}';\n" for b in (n, f'{n} {sep}', f"{n} {sp} {let_('t')} {let_('o')} {sp}", f"{n} {sp} {let_('o')} {let_('r')} {sp}", f"[u.b h.b] r.b {sp}", f"[u.b h.b] r.b s.b {sp}", f"{n} [h.b space.h {nb}.h] {sp}", f"{n} h.b", f"{n} {sp} h.b {sp}", *(f"{u} {any_} [a a.b] [n n.b] [d d.b] {any_}" for u in ('u.b r.b', 'r.b s.b', 'h.b r.b')))[:4 if s in 'oi' else 12])
-st = [once('t', tag(start, 't'))]
+# a picture is refused when the letter after its number belongs to another kind of thing: no clock on "68C" or "20 coworkers", no thermometer on "200 g" or "5 minutes"
+def but(s, first, follow):
+    gp = cls(f'{g}{x}' for g in ('space', nb) for x in ('', *(f'.{y}' for y in 'bthof')) if g + x in have); d = cls(f'{g}.{s}' for g in DIG)
+    return ''.join(f"  ignore sub {first}' {' '.join([d] * n + g)} {follow};\n" for n in range(3) for g in ([], [gp]))
+marks = lambda w: cls(sorted(g for g in have if g.split('.')[0] in w and re.fullmatch(r'[A-Za-z]+(\.[bthofmi])?', g)))
+DEGS = cls(sorted(g for g in have if g.split('.')[0] in ('C', 'F', deg) and re.fullmatch(r'\w+(\.[bthofmi])?', g)) + list('cfgklp'))
+st = [once('t', tag(start, 't')) + but('t', tag(start, 't'), DEGS)]
 st += [f"  sub {Dt}' lookup c_half {m}{g}s.b e.b c.b;" for m in ('', Dt + " ") for g in ('', f"[space.t {nb}.t space.b {nb}.b] ")]          # "30 seconds to 1 minute"
 st.append(f"  sub {Dt}' lookup c_full {Dt}' {Dt}';")
 for a in range(1, 10):
@@ -362,7 +368,7 @@ fea.append('lookup sorts {\n' + '\n'.join(sr) + '\n} sorts;')
 fea.append('lookup sorts_ {\n' + '\n'.join(sp2) + '\n} sorts_;')
 fea.append('lookup clocks {\n' + '\n'.join(st) + '\n} clocks;')
 kitch = lambda s: ' '.join(f"ignore sub {tag(start, s)}' [space.{s} {nb}.{s} space.b {nb}.b] {u};" for u in ('c.b u.b', 't.b b.b', 't.b s.b', 't.b e.b'))      # never a clock on a cup or a spoon
-fea.append(f"lookup clocksh {{ {once('h', tag(start, 'h'))} {kitch('h')} sub {tag(start, 'h')}' lookup c_full; }} clocksh;")
+fea.append(f"lookup clocksh {{ {once('h', tag(start, 'h'))} {but('h', tag(start, 'h'), DEGS)} {kitch('h')} sub {tag(start, 'h')}' lookup c_full; }} clocksh;")
 ANYG = cls(sorted({g for g in font.getGlyphOrder() if not re.match(r'(space|blank|spent|clock|hours|cal|oven|thermo|flame|gapafter|[wfebo]\d+$|\.)', g) and g != nb and not g.startswith(nb + '.') and g.split('.')[0] not in NUM}))
 Nth = cls(sorted({f'{g}.{s}' for g in NUM for s in 'th'} & set(font.getGlyphOrder()))); CK = cls(f'clock{n}' for n in range(1, 61)); GP = cls(x for x in font.getGlyphOrder() if re.fullmatch(f'(space|{nb})(\\.[bth])?', x))
 fea.append('lookup early {\n' + '\n'.join(f"  ignore sub {CK}' {' '.join([Nth] * n + s)} {ANYG};" for n in range(1, 6) for s in ([], [GP]) if s or n < 5)
@@ -370,7 +376,7 @@ fea.append('lookup early {\n' + '\n'.join(f"  ignore sub {CK}' {' '.join([Nth] *
 hot = cls(d + '.o' for d in DIG[2:])
 CEL = [f"{deg}.b' C.f'", "C.f'", f"[space.f {nb}.f space.b {nb}.b]' {deg}.b' C.f'", f"[space.f {nb}.f]' C.f'", f"[space.f {nb}.f]' " + ' '.join(f"{c}.f'" for c in 'degrees') + f" [space.f {nb}.f]' C.f'"]          # 180°C, 180C, 180 °C, 180 C
 ov = lambda s, *g: f"sub {s}' lookup p_oven " + ' '.join(x if x.endswith("'") else x + "'" for x in g) + ';'
-fea.append(f"lookup temps {{ {once('o', Do)} ignore sub r.f k.f [space.f {nb}.f] {Do}'; ignore sub d.f [space.f {nb}.f] {Do}'; "
+fea.append(f"lookup temps {{ {once('o', Do)} {but('o', Do, cls(marks('gmklspy')[1:-1].split() + [c for c in 'ABDEGHIJKLMNOPQRSTUVWXYZ']))} ignore sub {Do}' {Do} {Do} {cls(sorted(g for g in have if g.split('.')[0] in (hyph, dash)))} {' '.join([cls(sorted(g for g in have if g.split('.')[0] in DIG))] * 4)}; ignore sub r.f k.f [space.f {nb}.f] {Do}'; ignore sub d.f [space.f {nb}.f] {Do}'; "
     + ' '.join(ov('one.o', tag(DIG[2:], 'o'), Do, c) + ' ' + ov('two.o', Do, Do, c) for c in CEL)          # an oven from 120°C or 250°F up; below that it is a food, oil or water, so a thermometer
     + f" {ov('two.o', tag(DIG[5:], 'o'), Do)} {ov(tag(DIG[3:], 'o'), Do, Do)} sub {Do}' lookup p_thermo {Do}' {Do}'; sub {Do}' lookup p_thermo {Do}' [{deg}.b C.f F.f c.f f.f space.f {nb}.f {hyph}.f {dash}.f]; sub {Do}' lookup p_thermo {deg}.b; }} temps;")
 Di = tag(DIG, 'i'); fea.append(f"lookup inside {{ {once('i', Di)} ignore sub d.f [space.f {nb}.f] {Di}'; sub {Di}' lookup p_thermo; }} inside;")
@@ -385,7 +391,12 @@ for l in range(1, 6): fea.append(f'lookup fl{l} {{ ' + ' '.join(f'sub {c}.f by f
 nob = ' '.join(f"ignore sub {w_[0]}.f' {' '.join(c + '.f' for c in w_[1:])} [space.f {nb}.f] {z};" for w_ in ('low', 'medium', 'high') for z in ('b.f o.f i.f l.f', 's.f i.f m.f'))     # "a low boil" is not a stove setting
 nob += f" ignore sub r.f [space.f {nb}.f] o.f n.f [space.f {nb}.f] h.f'; ignore sub [l.f h.f]' [o.f i.f] [w.f g.f] [space.f {nb}.f] b.f r.f; ignore sub l.f' o.f w.f [space.f {nb}.f] b.f r.f; ignore sub h.f' i.f g.f h.f [space.f {nb}.f] b.f r.f;"
 nob += f" ignore sub t.f e.f l.f y.f [space.f {nb}.f] [l.f h.f]'; ignore sub m.f' e.f d.f i.f u.f m.f [{hyph}.f space.f {nb}.f] h.f o.f t.f; ignore sub m.f' o.f d.f e.f r.f a.f t.f e.f {gaps("f")} [o o.f] [v v.f];"
-fea.append(f'lookup flames {{ {nob} ignore sub {cls(c + ".f" for c in LOW + UP)} {hyph}.f [l.f h.f]\'; ignore sub {cls(c + ".f" for c in LOW + UP)} [{" ".join(c + ".f" for c in "lmh")}]\'; ignore sub [m.f o.f] [space.f {nb}.f] [{" ".join(c + ".f" for c in "lmh")}]\';')
+def halves(s):                                            # only one half of "medium-low" is marked: "medium" would be the wrong level, so no picture
+    o = lambda c: cls(sorted(g for g in have if g.split('.')[0] == c and g != f'{c}.{s}' and re.fullmatch(r'\w(\.[bthofmi])?', g))); a = lambda c: cls(sorted(g for g in have if g.split('.')[0] == c and re.fullmatch(r'\w(\.[bthofmi])?', g)))
+    j = cls(sorted(g for g in have if g.split('.')[0] in ('space', nb, hyph) and re.fullmatch(r'[^.]+(\.[bthofmi])?', g))); m = [f'{c}.{s}' for c in 'medium']; M = f'[m.{s} M.{s}]'
+    k = cls(sorted(g for g in have if g.split('.')[0] in ('space', nb, hyph) and not g.endswith('.' + s) and re.fullmatch(r'[^.]+(\.[bthofmi])?', g)))          # or both halves are, but not the hyphen
+    return ' '.join(f"ignore sub {M}' {' '.join(m[1:])} {j} {o(p)} {a(q)}; ignore sub {a('u')} {o('m')} {j} {p}.{s}'; ignore sub {M}' {' '.join(m[1:])} {k} {p}.{s}; ignore sub u.{s} m.{s} {k} {p}.{s}';" for p, q in ('lo', 'hi'))
+fea.append(f'lookup flames {{ {nob} {halves('f')} ignore sub {cls(c + ".f" for c in LOW + UP)} {hyph}.f [l.f h.f]\'; ignore sub {cls(c + ".f" for c in LOW + UP)} [{" ".join(c + ".f" for c in "lmh")}]\'; ignore sub [m.f o.f] [space.f {nb}.f] [{" ".join(c + ".f" for c in "lmh")}]\';')
 for w, l in (('low to medium', 2), ('medium to high', 4), ('moderately low', 2), ('moderately high', 4), ('moderate', 3), ('gentle heat', 1), ('med-low', 2), ('med-high', 4), ('medium-low', 2), ('medium-high', 4), ('medium', 3), ('med', 3), ('high', 5), ('low', 1)):
     g = [alt.get(x, x) for x in f_(w)]; fea.append(f"  sub {g[0]}' lookup fl{l} " + ' '.join(x + "'" for x in g[1:]) + ';')
 fea.append('} flames;\nfeature ss01 { lookup flames; } ss01;')
@@ -542,7 +553,7 @@ fea.append(f"lookup everyhour {{ sub y [space {nb} space.b {nb}.b space.h {nb}.h
 fea.append('\n'.join(f'lookup dl{n} {{ ' + ' '.join(f'sub {g}.m by dial{n} gapafter {g}.m;' for g in ['l', 'm', 'h', 'f', 's', 'L', 'M', 'H', 'S', *DIG]) + f' }} dl{n};' for n in range(1, 6)))
 g_ = lambda w: ' '.join(f'[{c}.m {c.upper()}.m]' if c.isalpha() else gaps('m') if c == ' ' else f'[{hyph}.m space.m {nb}.m]' for c in w); dm = cls(d + '.m' for d in DIG); pc = cmap[0x25] + '.m'
 dl = lambda w, n, more='': f"  sub {g_(w[0])}' lookup dl{n} {g_(w[1:])}{more};"
-fea.append('lookup dials {\n' + f"  ignore sub {cls(c + '.m' for c in LOW + UP)} {cls(c + '.m' for c in 'lmhfsLMHS')}'; ignore sub {hyph}.m {cls(c + '.m' for c in 'lmhLMH')}'; ignore sub r.f [space {nb} space.f {nb}.f] [o o.f o.m] [n n.f n.m] [space {nb} space.f {nb}.f space.m {nb}.m] h.m'; ignore sub {dm} {dm}'; ignore sub m.m {gaps('m')} [l.m h.m]';\n"
+fea.append('lookup dials {\n' + halves('m') + '\n' + f"  ignore sub {cls(c + '.m' for c in LOW + UP)} {cls(c + '.m' for c in 'lmhfsLMHS')}'; ignore sub {hyph}.m {cls(c + '.m' for c in 'lmhLMH')}'; ignore sub r.f [space {nb} space.f {nb}.f] [o o.f o.m] [n n.f n.m] [space {nb} space.f {nb}.f space.m {nb}.m] h.m'; ignore sub {dm} {dm}'; ignore sub m.m {gaps('m')} [l.m h.m]';\n"
     + '\n'.join([dl('medium-low', 2), dl('medium-high', 4), dl('medium', 3), dl('low', 1), dl('high', 5), dl('full power', 5), dl('half power', 3)] + [dl('speed ', 5, f' {DIG[1]}.m {DIG[0]}.m')] + [dl('speed ', max(1, min(5, (n + 1) // 2)), f' {DIG[n]}.m') for n in range(1, 10)]
     + [f"  sub {d}.m' lookup dl{n} {dm} {pc} {gaps('m')} p.m;" for n, L_ in ((1, DIG[1:3]), (2, DIG[3:4]), (3, DIG[4:7]), (4, DIG[7:9]), (5, DIG[9:])) for d in L_] + [f"  sub one.m' lookup dl5 {dm} {dm} {pc};"] + [f"  sub {dm}' lookup dl5 {m} {gaps('m')} p.m s.m i.m;" for m in ('', dm)])
     + '\n} dials;\nfeature ss01 { lookup dials; } ss01;')
@@ -634,10 +645,11 @@ chars = {g: '-' if chr(c) in '-‐‑‒–—' else ' ' if c == 0xA0 else '½' 
 chars |= {frac[d, t]: str(DIG.index(d)) for d in DIG for t in ('numr', 'dnom')} | {'thin': ' ', fbar: '/'}
 chars |= {g + s: c for g, c in list(chars.items()) for s in styled if g + s in have}
 plain = {g for g in chars if not g.endswith(styled)}
-def twin(g, s): return next((g + x for x in {'b': ('.b',), 'i': ('.i', '.f', '.b') if g in NUM + SEP[2:3] + SEP[4:] else ('.f', '.b'), 'f': ('.o', '.f', '.b') if g in NUM + SEP[2:3] + SEP[4:] else ('.f', '.b')}.get(s, ('.' + s, '.b')) if g + x in have), None)
+def twin(g, s): return next((g + x for x in {'b': ('.b',), 'i': ('.b',), 'f': ('.o', '.f', '.b') if g in NUM + SEP[2:3] + SEP[4:] else ('.f', '.b')}.get(s, ('.' + s, '.b')) if g + x in have), None)
 gsub = font['GSUB'].table; recs = {r.FeatureTag: r.Feature for r in gsub.FeatureList.FeatureRecord}
 at = max(recs['calt'].LookupListIndex)          # just before the "fresh" rule, which needs to see what the network marked
 new, run, sets = reader.lookups(NET, chars, plain, twin, gid.get, at)
+more, run2, sets = reader.lookups(LEVEL, chars | {g + '.f': c for g, c in chars.items() if g + '.f' in have}, plain, twin, gid.get, at + len(new), 1000, sets); new += more; run += run2
 def shift(o):
     for l in o:
         for st in l.SubTable:
@@ -665,7 +677,7 @@ gd = font['GDEF'].table; gd.Version = 0x00010002
 if not getattr(gd, 'GlyphClassDef', None): gd.GlyphClassDef = ot.GlyphClassDef(); gd.GlyphClassDef.classDefs = {}
 for g in chars: gd.GlyphClassDef.classDefs[g] = 1          # letters: skipped while the network runs
 for g in {t for g in plain for s in reader.STYLE if (t := twin(g, s))}: gd.GlyphClassDef.classDefs[g] = 1
-for g in reader.names(NET): gd.GlyphClassDef.classDefs[g] = 3
+for g in reader.names(NET) + reader.names(LEVEL, 1000): gd.GlyphClassDef.classDefs[g] = 3
 def mset(x):
     c = ot.Coverage(); c.glyphs = x; return c
 gd.MarkGlyphSetsDef = ot.MarkGlyphSetsDef(); gd.MarkGlyphSetsDef.MarkSetTableFormat = 1; gd.MarkGlyphSetsDef.Coverage = [mset(x) for x in sets]; gd.MarkGlyphSetsDef.MarkSetCount = len(sets)
