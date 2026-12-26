@@ -32,6 +32,8 @@ Browsers hand the font one printed line at a time, so words that wrap apart are 
 
 `index.html` is a page to try it on: type or paste a recipe. Serve this folder and open it. `site.sh` collects what goes online, and `card.html` is the picture shown with links to it. `film/make.sh` rebuilds the film. It needs Playwright, ffmpeg, uharfbuzz, fonttools, numpy, scipy, mido, FluidSynth with the FluidR3 sounds, and the Liberation, Charter, Inter and JetBrains Mono fonts. Cloudflare Pages runs `site.sh dist` and publishes `dist` on each push to `main`.
 
+The Download button gets `MiseSans.zip` from the latest GitHub release, so GitHub counts the downloads. For a new version, run `./zip.sh dist` and attach `dist/MiseSans.zip`, under that name, to a new release. Until then the button gives the previous version.
+
 ## Build
 
 ```sh
