@@ -1,0 +1,22 @@
+# Publishes a GitHub release with MiseSans.zip when main has a font version that has no release yet
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          version=$(sed -nE "s/.*VERSION = '([0-9.]+)'.*/\1/p" build.py)
+          test -n "$version"
+          if gh release view "v$version" >/dev/null 2>&1; then echo "v$version is already released"; exit 0; fi
+          ./zip.sh dist
+          gh release create "v$version" dist/MiseSans.zip --target "$GITHUB_SHA" --title "Mise Sans $version" --generate-notes \
+            --notes "A font for recipes. Try it at [mise.nateotenti.com](https://mise.nateotenti.com). \`MiseSans.zip\` has the desktop and web files for both sets of letters."

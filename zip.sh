@@ -1,0 +1,9 @@
+#!/bin/bash
+# Packs the download to attach to a GitHub release: ./zip.sh <folder>
+set -e; out=$(realpath -m "$1"); cd "$(dirname "$0")"; mkdir -p "$out"
+python3 - "$out/MiseSans.zip" <<'P'
+import sys,glob,zipfile
+with zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED) as z:
+    for f in ['OFL.txt',*sorted(glob.glob('fonts/*/*.ttf')+glob.glob('fonts/*/*.woff2'))]:
+        i=zipfile.ZipInfo('Mise Sans/'+f.replace('fonts/allo','Mise Sans').replace('fonts/geist','Mise Sans Geist'),(2026,1,1,0,0,0));i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr=0o644<<16;z.writestr(i,open(f,'rb').read())
+P
