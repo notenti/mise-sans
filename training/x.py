@@ -110,8 +110,12 @@ def kinds(y,x):
             a=i;b=j                                      # a mixer or pressure cooker setting is no flame: 8
             while a and x[a-1] not in '.;':a-=1
             while b<len(x) and x[b] not in '.;':b+=1
-            if any(w in('speed','pressure') for w in x[i:min(j+1,len(x))]) or (x[i-1:i]!=['over'] and any(w in MIX for w in x[a:b])) and 'simmer' not in x[i:j]:y[i:j]=[8]*(j-i)
+            if stove(x[a:i]) and not any(w in('speed','pressure') for w in x[i:min(j+1,len(x))]) and not any(w in('cooker','mixer') for w in x[a:b]):i=j;continue
+            if any(w in('speed','pressure') for w in x[i:min(j+1,len(x))]) or 'speed' in x[max(a,i-3):i] or (x[i-1:i]!=['over'] and any(w in MIX for w in x[a:b])) and 'simmer' not in x[i:j]:y[i:j]=[8]*(j-i)
         i=j
+def stove(x):
+    """The words before a level say it is the stove's: "reduce the heat to", "turn the burner down to". What comes later in the sentence ("... and whisk in the cream") doesn't matter."""
+    x=[w for w in x if w not in('back','down','up','right','all','the','way','just')];return x[-1:]==['to'] and x[-2:-1] in(['heat'],['flame'],['burner'])
 MIX={'mixer','beaters','machine','whirl','run','beat','beating','paddle','whisk','knead','kneading','blender','blend','processor','hook','whip','whipping','cream','attachment','mix','instant','manual','slow','cooker','microwave','cookers'}
 def split(ps):
     for x,y in ps:kinds(y,x)
