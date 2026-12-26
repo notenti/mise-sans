@@ -373,7 +373,45 @@ Wait for the N NOUN.'''.split('\n')
 B |= dict(TV=TIMES, NOUN=NOUNS,LV='low,medium,medium-high,medium-low,high',ADJ='large,small,medium,ripe,fresh,big,whole,peeled,cold,firm,medium-size,chopped,diced,softened,beaten,extra-large', VERB='Add,Stir in,Mix,Whisk in,Use,Toss in,Fold in,Pour in,Measure,Beat in,Combine,Crack in,Blend,Chop,Slice,Mince,Peel,Top with,Finish with,Melt,Grate,Drain',
  DEC='1.5,2.5,0.5,14.5,1.25,3.5,2.25,15.5', BIG='50,75,100,120,150,200,250,300,350,400,450,500,750,800', KEEP='Chill,Rest,Marinate,Freeze,Refrigerate,Soak,Let rise,Store,Keep,Brine,Cool,Leave,Proof,Dry,Let stand,Cure',
  COOK='Bake,Simmer,Boil,Roast,Fry,Broil,Steam,Cook,Sear,Grill,Toast,Braise,Knead,Microwave,Poach,Sauté,Warm,Brown', DEG='300,325,350,375,400,425,450,475,500,350,375', IN='125,130,135,140,145,155,160,165,170,190,200,205',
+ TURN='Set,Reduce,Lower,Turn,Raise,Increase,Drop,Bring,Adjust,Reduce,Lower', TURNL='set,reduce,lower,turn,raise,increase,drop,bring,adjust,reduce,lower', HOB='heat,flame,burner', HOW='down,up,back down,back up,down,up',
  ROLLS='cookies,rolls,muffins,servings,pancakes,buns,loaves,cups,dumplings,squares', AFEW='a few,several,a couple of,some,a couple')
+# The same level is a flame after "heat" and a dial after "mixer" or "speed". The network has to remember which one it was across
+# "to medium-low", so these pairs get a share of every batch to themselves (train.py).
+STOVE = '''COOK the FOOD over {h:LV} CUE.
+COOK over {h:LV}, stirring, for NT.
+Set a SZ VES over {h:LV}. Add the FOOD.
+COOK the FOOD over {h:LV heat} for NT.
+TURN the heat to {h:LV}.
+TURN heat to {h:LV}.
+TURN the HOB to {h:LV}.
+TURN the heat to {h:LV} and COOK, stirring, NT.
+TURN heat to {h:LV} and COOK CUE.
+TURN heat to {h:LV} and whisk in AMT FOOD.
+TURN the HOB to {h:LV}, stir in the FOOD and COOK for NT.
+TURN the HOB HOW to {h:LV}, then stir in the FOOD.
+TURN the HOB HOW to {h:LV} and COOK CUE.
+TURN the HOB HOW to {h:LV}. Add the FOOD.
+COOK over HEAT for NT, then TURNL heat to {h:LV}. With the FOOD still in the pan, keep going.
+COOK the FOOD CUE, about NT, then TURNL the heat to {h:LV}.
+Bring to {h:a SIM}, then TURNL heat to {h:LV} and cover.
+Bring the LQ to {h:a SIM}, TURNL the HOB to {h:LV} and cook for NT.
+Once it bubbles, TURNL the HOB HOW to {h:LV heat}.
+When the FOOD is ready, TURNL the HOB HOW to {h:LV}.'''.split('\n')
+MACHINE = '''With the mixer on {h:LV}, pour in the LQ.
+Beat the FOOD and FOOD on {h:LV} CUE.
+Mix on {h:LV speed} for NT.
+Set the slow cooker to {h:low} and leave it for NT.
+Slow cook the FOOD on {h:high} for NT.
+TURN the mixer to {h:LV}.
+TURN the mixer to {h:LV} and add the FOOD.
+TURN the mixer HOW to {h:LV}, then add the FOOD.
+TURN the mixer to {h:LV} and mix CUE.
+TURN the mixer speed to {h:LV} and beat for NT.
+TURN the mixer speed to {h:LV}. Pour in the LQ.
+TURN the speed to {h:LV}.
+TURN the speed to {h:LV} and pour in the LQ.
+TURN speed to {h:LV} and mix CUE, about NT.
+Beat the FOOD for NT, then TURNL the speed to {h:LV}.'''.split('\n')
 KEYS = sorted(B, key=len, reverse=True); V = {k: v if isinstance(v, list) else re.split(r',(?![^{]*\})', v) for k, v in B.items()}
 def fill(f, rng):
     for _ in range(4):
@@ -385,5 +423,11 @@ def make(n, rng):
         s = ' '.join(fill(rng.choice(F), rng) for _ in range(rng.randint(1, 4)))
         if rng.random() < .3: s = rng.choice(V['ST']) + ': ' + s
         out.append(re.sub(r'\b(pinch|splash|drizzle|handful|dash|squeeze|knob|glug|dollop) (?=[a-z])', lambda m: m[1] + ' of ' if rng.random() < .85 else m[0], s).replace(' of of ', ' of '))
+    return out
+def levels(n, rng):
+    out = []
+    for _ in range(n):
+        s = [rng.choice(rng.choice((STOVE, MACHINE)))] + [rng.choice(F) for _ in range(rng.choice((0, 0, 1, 2)))]; rng.shuffle(s)
+        out.append(' '.join(fill(l, rng) for l in s))
     return out
 if __name__ == '__main__': print('\n'.join(make(40, random.Random(1))))
