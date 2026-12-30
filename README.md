@@ -57,7 +57,7 @@ python3 tests/said_test.py fonts/allo/MiseSans-Regular.ttf
 python3 tests/mislead_test.py fonts/allo/MiseSans-Regular.ttf
 ```
 
-Version 0.22 scores the same on both sets of letters:
+Version 0.23 scores the same on both sets of letters:
 
 | Test | Right |
 | --- | ---: |
@@ -68,7 +68,7 @@ Version 0.22 scores the same on both sets of letters:
 
 `amounts_test.py` tries every part of a whole (1.6 cups, 3/8 tsp, 1.75 hours) with every measure that fills, and all of them draw the right pictures. Cups, spoons, pints, quarts, gallons and sticks fill to the nearest tenth, quarter or third. Hours go to the nearest quarter.
 
-`said_test.py` tries about 6,500 amounts and waits that take several numbers or are written in words ("1 and a half cups", "1-1/2 cups", "1 hour 45 minutes"). A missing picture is counted and a wrong one fails: 0.22 draws 5,951 right, leaves 579 without a picture and gets none wrong.
+`said_test.py` tries about 6,500 amounts and waits that take several numbers or are written in words ("1 and a half cups", "1-1/2 cups", "1 hour 45 minutes"). A missing picture is counted and a wrong one fails: 0.23 draws 5,951 right, leaves 579 without a picture and gets none wrong.
 
 `mislead_test.py` asks one thing: does a glyph ever contradict the words? It fails on a single wrong glyph. Don't train on its sentences, and don't choose between networks with them. `.github/workflows/test.yml` runs it with `heat_test.py`, `said_test.py` and `amounts_test.py` on every pull request.
 
