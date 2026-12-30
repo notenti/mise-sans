@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BASES = {'allo': ('sources/allo/AlloVariable.woff2', 'Mise Sans', 'MiseSans', 'Based on Allo by Josh Puckett and Inter by The Inter Project Authors.'),
          'geist': ('sources/geist/Geist-Variable.ttf', 'Mise Sans Geist', 'MiseSansGeist', 'Based on Geist by Vercel, in collaboration with basement.studio.')}
 base = sys.argv[1]; src, FAMILY, FILE, CREDIT = BASES[base]; src = os.path.join(HERE, src); npz = os.path.join(HERE, 'reader.npz')
-out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'fonts', base); os.makedirs(out, exist_ok=True); VERSION = '0.22'
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'fonts', base); os.makedirs(out, exist_ok=True); VERSION = '0.23'
 OPSZ, BOLD = 16, 600
 DIG = 'zero one two three four five six seven eight nine'.split()
 LOW = [chr(c) for c in range(97, 123)]
@@ -231,7 +231,8 @@ for n, fr in LEVEL.items():
 pic('beaker', all_(line('M3 2.700H15.500M4.300 3V19.200A2.200 2.200 0 0 0 6.500 21.400H12.500A2.200 2.200 0 0 0 14.700 19.200V3', 1.9), line('M14.500 7H11.300M14.500 10.700H11.300', 1.7), solid('M4.300 13.200H14.700V19.200A2.200 2.200 0 0 1 12.500 21.400H6.500A2.200 2.200 0 0 1 4.300 19.200Z')), 17.6)
 pic('scale', all_(line('M2.800 3.200H20.200', 2.6), line('M11.500 3.500V8', 2.4), minus(solid('M6.600 7.200H16.400A2 2 0 0 1 18.300 8.600L21.600 20A2 2 0 0 1 19.700 22.400H3.300A2 2 0 0 1 1.400 20L4.700 8.600A2 2 0 0 1 6.600 7.200Z'), dot(11.5, 14.9, 4.7)), line('M11.500 14.900L13.600 12.800', 1.8)), 23.5)
 GR = [(3.4, 19.2), (9.4, 19.2), (6.4, 13.8), (12.4, 13.8), (15.4, 19.2), (9.4, 8.4)]
-for n, w in ((2, 12.5), (4, 15.5), (6, 18.5)): pic(f'grain{n}', all_(*(dot(x, y, 2.3) for x, y in GR[:n])), w)
+for n, w in ((2, 12.5), (4, 15.5), (6, 18.5)):          # smidgen, pinch and dash, centered on the capitals like every other picture
+    up = (min(y for _, y in GR[:n]) + max(y for _, y in GR[:n])) / 2 - 12; pic(f'grain{n}', all_(*(dot(x, y - up, 2.3) for x, y in GR[:n])), w)
 def drop(x, y, k): return solid(f'M{x} {y}C{x} {y} {x + 6 * k} {y + 7.5 * k} {x + 6 * k} {y + 12 * k}A{6 * k} {6 * k} 0 0 1 {x - 6 * k} {y + 12 * k}C{x - 6 * k} {y + 7.5 * k} {x} {y} {x} {y}Z')
 pic('drop1', drop(6.6, 4.5, .95), 13.5); pic('drop3', all_(drop(10, 1.2, .55), drop(5, 11.5, .55), drop(15, 11.5, .55)), 19.5)
 pic('can', all_(line('M2.500 5V19C2.500 20.600 5.500 21.800 9 21.800S15.500 20.600 15.500 19V5', 1.9), minus(ell(9, 5, 7.45, 3.65), ell(9, 5, 5.55, 1.75)), solid('M2.500 9.800C4 11 6.300 11.500 9 11.500S14 11 15.500 9.800V16.600C14 17.800 11.700 18.300 9 18.300S4 17.800 2.500 16.600Z')), 18.2)
